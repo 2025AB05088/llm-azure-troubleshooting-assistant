@@ -1,0 +1,267 @@
+Reset Remote Desktop Services or its
+admin password on a Windows VM
+
+Applies to: ✔️ Windows VMs
+
+Note
+
+Summary
+
+This article details how to reset Remote Desktop Services or its admin password on a Windows VM
+in Azure.
+
+If you can't connect to a Windows virtual machine (VM), you can reset Remote Desktop Services
+and credentials by using the VMAccess extension. Use either of the following methods to perform
+this action:
+
+Reset by using the Azure portal
+Reset by using Azure PowerShell
+
+If you're using PowerShell, make sure that you have the latest PowerShell module installed and
+configured and that you're signed in to your Azure subscription. You can also perform these steps
+for VMs that are created by using the classic deployment model.
+
+Note
+
+The steps in this article don't apply to Windows domain controllers.
+
+Important
+
+New! Try VM assist to resolve top issues. We recommend that you run VM assist for
+Windows   or VM assist for Linux     . These script-based diagnostic tools help you identify
+common issues that affect the Azure VM Guest Agent and overall VM health.
+
+If you're experiencing performance problems on VMs, run these tools first before you contact
+Microsoft Support.
+
+Reset by using the Azure portal
+
+Sign in to the Azure portal     , open the left menu, and then select Virtual machines.
+
+Reset the local admin account password
+
+1. Select your Windows VM, open the Help menu, and then select Reset password. The Reset
+password window is displayed.
+
+2. Select Reset password, enter a username and a password, and then select Update.
+
+Tip
+
+If you enter a different name than the current local admin account on your VM, the
+VMAccess extension adds a local admin account that uses that name. Then, it assigns
+your specified password to that account. If the local admin account on your VM exists, the
+VMAccess extension resets the password. If the account is disabled, the VMAccess
+extension enables it.
+
+3. Try again to connect to your VM.
+
+Reset the Remote Desktop Services configuration
+
+This process enables Remote Desktop service in the VM, and creates a firewall rule for the default
+RDP port 3389.
+
+1. Select your Windows VM, open the Help menu, and then select Reset password. The Reset
+password window opens.
+
+2. Select Reset configuration only, and then select Update.
+
+3. Try again to connect to your VM.
+
+Reset by using the Azure PowerShell
+
+Make sure that you have the latest PowerShell module installed and configured and that you're
+signed in to your Azure subscription by using the Connect-AzAccount cmdlet.
+
+Reset the local admin account password
+
+Reset the admin password or user name by running the Set-AzVMAccessExtension
+PowerShell cmdlet. The typeHandlerVersion setting must be version 2.0 or later because
+version 1 is deprecated.
+
+PowerShell
+
+$SubID = "<SUBSCRIPTION ID>"
+$RgName = "<RESOURCE GROUP NAME>"
+$VmName = "<VM NAME>"
+
+Connect-AzAccount
+Select-AzSubscription -SubscriptionId $SubID
+Set-AzVMAccessExtension -ResourceGroupName $RgName -VMName $VmName -Credential
+(get-credential) -typeHandlerVersion "2.0" -Name VMAccessAgent
+
+Reset the Remote Desktop Services configuration
+
+Reset remote access to your VM by running the Set-AzVMAccessExtension PowerShell cmdlet.
+The following example resets the access extension that's named VMAccessAgent on a VM in
+
+the resource group:
+
+PowerShell
+
+$SubID = "<SUBSCRIPTION ID>"
+$RgName = "<RESOURCE GROUP NAME>"
+$VmName = "<VM NAME>"
+
+Connect-AzAccount
+Select-AzSubscription -SubscriptionId $SubID
+Set-AzVMAccessExtension -ResourceGroupName $RgName -VMName $VmName -Name
+VMAccessAgent -typeHandlerVersion "2.0" -ForceRerun $true
+
+Tip
+
+At any time, a VM can have only a single VM access agent. To set the VM access agent
+properties, use the -ForceRerun option. When you use -ForceRerun . Make sure that
+you use the same name for the VM access agent that you used in any previous
+commands.
+
+If you still can't connect remotely to your VM, see Troubleshoot Remote Desktop connections to a
+Windows-based Azure virtual machine. If you lose the connection to the Windows domain
+controller, restore it from a domain controller backup.
+
+Troubleshoot and support
+
+Error messages
+
+Error                                                                                                      Description
+
+{"innererror": {"internalErrorCode": "CannotModifyExtensionsWhenVMNotRunning"}, "code":                              This error indicat
+"OperationNotAllowed","message": "Cannot modify extensions in the VM when the VM is not running."}                operation to mod
+VM isn't allowed
+isn't running.
+
+To resolve this iss
+VM is running be
+modify extension
+
+VM has reported a failure when processing extension 'enablevmAccess' (publisher 'Microsoft.Compute' and type         This error indicat
+'VMAccessAgent'). Error message: 'VMAccess Extension does not support Domain Controller.'. More information on     extension "enable
+troubleshooting is available at https://aka.ms/vmextensionwindowstroubleshoot .                                   because it doesn
+controller.
+
+To resolve this iss
+VM isn't configur
+controller when u
+For more informa
+Remote Desktop
+administrator pas
+VM.
+
+VM 'vmname' has not reported status for VM agent or extensions. Verify that the OS is running and healthy, has a      To troubleshoot t
+running VM agent, and can establish outbound connections to Azure storage. See                                    Troubleshooting
+https://aka.ms/vmextensionwindowstroubleshoot   for more VM agent troubleshooting information.
+
+Error                                                                                                      Description
+
+VM has reported a failure when processing extension 'enablevmAccess' (publisher 'Microsoft.Compute' and type         This error indicat
+'VMAccessAgent'). Error message: 'Cannot update Remote Desktop Connection settings for Administrator account.      extension "enable
+Error: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. --->      update the Remo
+System.Runtime.InteropServices.COMException: The password does not meet the password policy requirements.        Connection settin
+Check the minimum password length, password complexity, and password history requirements. --- End of inner        Administrator acc
+exception stack trace --- at System.DirectoryServices.DirectoryEntry.Invoke(String methodName, Object[] args) at       password policy v
+Microsoft.WindowsAzure.GuestAgent.Plugins.WindowsUser.SetPassword(SecureString password, Boolean
+expirePassword) at                                                                                        To resolve this iss
+Microsoft.WindowsAzure.GuestAgent.Plugins.RemoteAccessAccountManager.AddOrUpdateRemoteUserAccount(String  password meets
+userName, SecureString password, Boolean expirePassword) at                                                              policy requireme
+Microsoft.WindowsAzure.GuestAgent.Plugins.JsonExtensions.VMAccess.VMAccessExtension.OnEnable()'. More        minimum length,
+information on troubleshooting is available at https://aka.ms/vmextensionwindowstroubleshoot.                            history. For more
+Troubleshoot VM
+
+VM has reported a failure when processing extension 'enablevmAccess' (publisher 'Microsoft.Compute' and type         This error indicat
+'VMAccessAgent'). Error message: 'The Admin User Account password cannot be null or empty if provided the           extension "enable
+username.'. More information on troubleshooting is available at https://aka.ms/vmextensionwindowstroubleshoot .      because the Adm
+password wasn't
+
+To resolve this iss
+non-null and non
+specified for the A
+
+Provisioning of VM extension enablevmaccess has timed out. Extension provisioning has taken too long to complete.     This error messag
+The extension did not report a message.                                                                               provisioning of th
+"enablevmaccess
+it took too long t
+Additionally, the
+provide any statu
+the process.
+
+To resolve this iss
+checking the VM
+network conditio
+the provisioning
+information, see
+Azure Windows V
+failures.
+
+VM has reported a failure when processing extension 'enablevmAccess' (publisher 'Microsoft.Compute' and type         This error indicat
+'VMAccessAgent'). Error message: 'Cannot update Remote Desktop Connection settings for Administrator account.      extension "enable
+Error: System.Exception: User account scsadmin already exists but cannot be updated because it is not in the           because the user
+Administrators group. at                                                                                              already exists but
+Microsoft.WindowsAzure.GuestAgent.Plugins.RemoteAccessAccountManager.AddOrUpdateRemoteUserAccount(String  Administrators g
+userName, SecureString password, Boolean expirePassword) at
+Microsoft.WindowsAzure.GuestAgent.Plugins.JsonExtensions.VMAccess.VMAccessExtension.OnEnable()'. More          To resolve this iss
+information on troubleshooting is available at https://aka.ms/vmextensionwindowstroubleshoot .                        user account is a
+Administrators g
+
+VM has reported a failure when processing extension 'enablevmaccess' (publisher 'Microsoft.Compute' and type          This error messag
+'VMAccessAgent'). Error message: 'Cannot update Remote Desktop Connection settings for Administrator account.    VM failed to proc
+Error: System.Runtime.InteropServices.COMException (0x800708C5): The password does not meet the password        "enablevmaccess
+policy requirements. Check the minimum password length, password complexity, and password history requirements.   an issue with upd
+at System.DirectoryServices.DirectoryEntry.CommitChanges() at                                                Desktop Connect
+Microsoft.WindowsAzure.GuestAgent.Plugins.WindowsUser.SetPassword(SecureString password, Boolean                Administrator acc
+expirePassword) at Microsoft.WindowsAzure.GuestAgent.Plugins.WindowsUserManager.CreateUserInGroup(String       error is related to
+userName, SecureString password, Boolean expirePassword, String[] groups) at                                    meeting the polic
+Microsoft.WindowsAzure.GuestAgent.Plugins.RemoteAccessAccountManager.AddOrUpdateRemoteUserAccount(String  such as minimum
+userName, SecureString password, Boolean expirePassword) at                                              and history.
+Microsoft.WindowsAzure.GuestAgent.Plugins.JsonExtensions.VMAccess.VMAccessExtension.OnEnable()'. More
+information on troubleshooting is available at https://aka.ms/vmextensionwindowstroubleshoot .                      To resolve this iss
+password compli
+
+Error                                                                                                      Description
+
+policy standards.
+information, see
+extensions.
+
+{"innererror": {"internalErrorCode": "MultipleExtensionsPerHandlerNotAllowed"}, "code": "BadRequest","message":          This error messag
+"Multiple VMExtensions per handler not supported for OS type 'Windows'. VMExtension 'enablevmaccess' with       OS type "Window
+handler 'Microsoft.Compute.VMAccessAgent' already added or specified in input."}                                       multiple VM exte
+The "enablevmac
+the handler
+"Microsoft.Comp
+has already been
+in the input.
+
+To resolve this iss
+one extension pe
+configured for th
+
+You can manually
+extension by usin
+PowerShell cmdle
+operation:
+
+Remove-AzVMExte
+
+ResourceGroupNa
+
+"ResourceGroup1
+
+"ExtensionName"
+
+"VirtualMachine
+
+Next steps
+
+If the Azure VM access extension doesn't install, you can troubleshoot VM extension issues.
+
+If you can't reset the password by using the VM access extension, you can reset the local
+Windows password offline. This method is more advanced and requires you to connect the
+virtual hard disk of the problematic VM to another VM. Begin by following the steps that are
+documented in this article. If these steps don't work, try the offline password reset method.
+
+Learn about Azure VM extensions and features.
+
+Connect to an Azure virtual machine with RDP or SSH.
+
+Troubleshoot Remote Desktop connections to a Windows-based Azure virtual machine.
+
+Last updated on 11/25/2025

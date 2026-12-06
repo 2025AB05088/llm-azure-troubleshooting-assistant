@@ -1,0 +1,33 @@
+Troubleshoot cluster API server access when
+using authorized IP ranges in Azure
+Kubernetes Service
+
+Summary
+
+This article helps you troubleshoot AKS API server access problems when authorized IP address
+ranges block your connection. Follow the steps to update the allowed ranges and restore kubectl
+access to your cluster.
+
+Symptoms
+
+If you try to create or manage resources in an AKS cluster, you can't access the cluster API server.
+When you run kubectl , you receive the following error message.
+
+Unable to connect to the server: dial tcp x.x.x.x:443: i/o timeout
+
+Cause
+
+You configured your AKS cluster to access the cluster API server by using authorized IP address
+ranges that your computer can't access.
+
+Solution
+
+Make sure that when you run the az aks create or az aks update command in Azure CLI, the --api-
+server-authorized-ip-ranges parameter includes the IP addresses or IP address ranges of the
+automation, development, or tooling systems that you're using.
+
+References
+
+How to find my IP to include in --api-server-authorized-ip-ranges?
+
+Note: The author created this article with assistance from AI. Learn more

@@ -1,0 +1,221 @@
+Troubleshoot Azure Load Balancer
+error codes
+
+Summary
+
+Use this article to troubleshoot common Azure Load Balancer deployment errors and resolve them
+quickly. Review the error codes and mitigations to restore load balancing for your applications.
+
+Azure Load Balancer error codes and mitigations
+
+Error code                                                                                 Details and mitigation
+
+DifferentSkuLoadBalancersAndPublicIPAddressNotAllowed                                 Both Public IP SKU and L
+Balancer SKU must match
+Ensure Azure Load Balanc
+and Public IP SKUs match
+Standard SKU is
+recommended for produc
+workloads. Learn more ab
+the differences in SKUs
+
+DifferentSkuLoadBalancerAndPublicIPAddressNotAllowedInVMSS                                  Virtual Machine Scale Set
+default to Basic Load
+Balancers when SKU is
+unspecified or deployed
+without Standard Public I
+Redeploy Virtual Machine
+Scale Set with Standard P
+IPs on the individual insta
+to ensure Standard Load
+Balancer is selected or sel
+Standard LB when deploy
+Virtual Machine Scale Set
+from the Azure portal.
+
+MaxAvailabilitySetsInLoadBalancerReached                                             The backend pool of a Lo
+Balancer can contain a
+maximum of 150 availabi
+sets. If you don't have
+availability sets explicitly
+defined for your VMs in t
+backend pool, each single
+goes into its own Availab
+
+Error code                                                                                 Details and mitigation
+
+Set. So deploying 150
+standalone VMs would im
+that it would have 150
+Availability sets, thus hitt
+the limit. You can deploy
+availability set and add m
+VMs to it as a workaroun
+
+NetworkInterfaceAndLoadBalancerAreInDifferentAvailabilitySets                               For Basic Sku load balanc
+network interface and loa
+balancer have to be in th
+same availability set.
+
+RulesOfSameLoadBalancerTypeUseSameBackendPortProtocolAndIPConfig                   You can't have more than
+rule on a given load balan
+type (internal, public) with
+same backend port and
+protocol referenced by sa
+Virtual Machine Scale Set
+Update your rule to chan
+this duplicate rule creatio
+
+RulesOfSameLoadBalancerTypeUseSameBackendPortProtocolAndVmssIPConfig               You can't have more than
+rule on a given load balan
+type (internal, public) with
+same backend port and
+protocol referenced by sa
+Virtual Machine Scale Set
+Update your rule parame
+to change this duplicate r
+creation.
+
+AnotherInternalLoadBalancerExists                                                  You can have only one Lo
+Balancer of type internal
+reference the same set of
+VMs/network interfaces i
+backend of the Load Bala
+Update your deployment
+ensure you're creating on
+one Load Balancer of the
+same type.
+
+CannotUseInactiveHealthProbe                                                     You can't have a probe th
+not used by any rule
+configured for Virtual
+Machine Scale Set health.
+Ensure that the probe tha
+set up is being actively us
+
+VMScaleSetCannotUseMultipleLoadBalancersOfSameType                                You can't have multiple L
+Balancers of the same typ
+
+Error code                                                                                 Details and mitigation
+
+(internal, public). You can
+a maximum of one intern
+and one public Load Bala
+
+VMScaleSetCannotReferenceLoadbalancerWhenLargeScaleOrCrossAZ                            Basic Load Balancer isn't
+supported for multiple-
+placement group Virtual
+Machine Scale Sets or cro
+availability zone Virtual
+Machine Scale Set. Use
+Standard Load Balancer
+instead.
+
+MarketplacePurchaseEligibilityFailed                                                          Switch to the correct
+Administrative account to
+enable purchases due to
+subscription being an EA
+Subscription. You can rea
+more here.
+
+ResourceDeploymentFailure                                                                                                     If your load balancer is in
+failed state, follow these s
+to bring it back from the
+failed state:
+1. Go to
+https://resources.azure.co
+and sign in with your Azu
+portal credentials.
+2. Select Read/Write.
+3. On the left, expand
+Subscriptions, and then
+expand the Subscription w
+the Load Balancer to upd
+4. Expand ResourceGroup
+and then expand the reso
+group with the Load Bala
+to update.
+5. Select Microsoft.Netw
+> LoadBalancers, and the
+select the Load Balancer t
+update, LoadBalancer_1.
+6. On the display page fo
+LoadBalancer_1, select GE
+Edit.
+7. Update the
+ProvisioningState value f
+Failed to Succeeded.
+8. Select PUT.
+
+Error code                                                                                 Details and mitigation
+
+LoadBalancerWithoutFrontendIPCantHaveChildResources                           A Load Balancer resource
+has no frontend IP
+configurations, can't have
+associated child resources
+components associated t
+In order to mitigate this e
+add a frontend IP
+configuration and then ad
+the resources you're tryin
+add.
+
+LoadBalancerRuleCountLimitReachedForNic                                    A backend pool member'
+network interface (virtual
+machine, Virtual Machine
+Scale Set) can't be associa
+to more than 300 rules.
+Reduce the number of ru
+or use another Load Bala
+This limit is documented
+the Load Balancer limits p
+
+LoadBalancerInUseByVirtualMachineScaleSet                                           The Load Balancer resour
+in use by a Virtual Machin
+Scale Set and can't be del
+Use the Azure Resource
+Manager ID provided in t
+error message to search f
+the Virtual Machine Scale
+in order to delete it.
+
+SpecifiedAllocatedOutboundPortsForOutboundRuleIsNotAMultipleOfEight                   The number of specified S
+ports isn't a multiple of 8
+
+SpecifiedAllocatedOutboundPortsForOutboundRuleExceedsTotalNumberOfAllowedPortsPerRule  The number of specified S
+ports is greater than 640
+
+SpecifiedAllocatedOutboundPortsForOutboundRuleExceedsTotalNumberOfAvailablePorts       The number of specified S
+ports is greater than curr
+available.
+
+LoadBalancerBackendsPerFrontendCountLimitReached                             A frontend IP configuratio
+on a Standard Load Balan
+can't have more than 10,
+total backend IP
+configurations. Each load
+balancing rule, inbound
+Network Address Translat
+(NAT) rule, or outbound r
+configured to a backend
+instance counts as one
+
+Error code                                                                                 Details and mitigation
+
+backend IP configuration
+the given frontend IP. To
+mitigate this issue, add
+additional frontend IP
+configurations (for examp
+using a Public IP prefix) o
+reduce the number of
+backend IP configuration
+associated with the fronte
+IP.
+
+Next steps
+
+Review the Azure Load Balancer SKU comparison table.
+Learn about Azure Load Balancer limits.
+
+Last updated on 05/07/2026

@@ -1,0 +1,64 @@
+Start here for troubleshooting Azure VM
+disk resize issues
+
+Applies to: ✔️ Windows VMs ✔️ Linux VMs
+
+Summary
+
+This article helps you find the right troubleshooting resource for disk resize issues on Azure virtual
+machines (VMs). Use the following table to identify your scenario and go to the relevant article.
+
+Identify your scenario
+
+Disk resize on Azure involves two steps: resizing the disk in the Azure portal (platform side), and
+then extending the volume inside the VM (guest OS side). The troubleshooting path depends on
+which step fails.
+
+Platform-side errors (resizing the disk in Azure)
+
+Symptom            Error code                                                        Article
+
+Azure portal, CLI, or   ChangeDiskSizeWhileAttachedNotAllowed ,                       Troubleshoot
+PowerShell returns     LiveDiskPropertyChangeOfVMOfSizeNotSupported , or            Azure VM disk
+an error when you     LiveResizeSharedDiskNotAllowed                                    resize errors
+try to resize
+
+Resize request is       LiveResizeStorageClientFailure                               Troubleshoot live
+accepted but the                                                                                resize failure
+operation fails with
+an internal error
+
+You want to make a   N/A — downsizing isn't supported directly                      Downsize a data
+disk smaller                                                                                  disk without
+(downsize)                                                                                  losing data
+
+Guest OS errors (extending the volume inside the VM)
+
+Symptom                                       Operating      Article
+system
+
+"Extend Volume" is greyed out in Disk Management, or   Windows        Can't extend a volume on an
+the volume won't extend to full size                                   Azure Windows VM
+
+Can't extend an encrypted Azure Disk Encryption       Windows        Can't extend an encrypted OS
+(ADE)/BitLocker OS volume due to System Reserved                   volume in Windows
+partition
+
+Can't extend a volume on a SQL Server VM from Azure   Windows        Can't extend volume on a SQL
+Marketplace                                                          standalone server virtual machine
+
+MBR partition limits data disk resize to 2 TB              Linux            Failed to resize MBR partition for
+a data disk larger than 2 TB
+
+Need to extend a partition after platform-side resize      Linux          Expand virtual hard disks on a
+Linux VM
+
+Need to extend a partition after platform-side resize     Windows       Expand virtual hard disks on a
+Windows VM
+
+References
+
+Azure managed disk types
+Expand managed disks without downtime
+
+Last updated on 07/14/2026

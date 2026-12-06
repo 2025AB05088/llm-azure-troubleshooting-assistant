@@ -1,0 +1,237 @@
+Improve container image pull performance
+in Azure Kubernetes Service
+
+Summary
+
+This article explains the factors that affect container image pull performance in Azure Kubernetes
+Service (AKS) and describes how to reduce pod startup latency.
+
+The image size and layer count, node CPU and disk performance, network connectivity, registry
+location and service tier, and the number of concurrent pulls can affect container image pull
+performance. For large supported images, Artifact Streaming can reduce pod startup time. To isolate
+the source of slow pulls, review the pod's Pulling , Pulled , and Started events, and follow the
+guidance in Troubleshoot ACR performance.
+
+This article provides methods to improve container image pull performance in Azure Kubernetes
+Service (AKS).
+
+Compare serialized and parallel image pulls
+
+Two types of container image pulls exist: serialized and parallel image pulls.
+
+In AKS versions earlier than 1.31, AKS enables serialized image pulls by default. Starting in AKS
+version 1.31, AKS pulls container images in parallel by default. Typically, serialized image pulls are
+less performant than parallel image pulls, particularly when the service tries to pull large or
+numerous container images.
+
+However, you might still experience decreased performance when using parallel image pulls
+compared to using serial image pulls. Trying to pull large or numerous images in a parallel manner
+might throttle the disk. This throttling is especially true when you use unoptimized disk and VM
+resources. In this situation, you might notice that the time to pull the first images is faster in a serial
+setup, but the time to pull all images is faster in a parallel setup. Depending on your workload
+needs, consider using the following steps to scale your disk and VM resources or toggle the image
+pull type.
+
+Improve image pull performance in AKS versions earlier
+than 1.31
+
+Upgrade to a currently supported AKS version. Parallel image pulls are enabled by default starting
+with AKS 1.31 and generally improve image pull performance.
+
+Improve image pull performance in AKS 1.31 and
+later versions
+
+If you notice that parallel image pulls increase the latency of operations compared to serialized
+image pulls, try one or more methods in the following list to improve performance:
+
+Use ephemeral OS disks for high-performance local storage and to reduce disk throughput
+bottlenecks.
+Increase the managed OS disk size to get a higher disk performance tier and prevent
+throttling.
+Use a newer VM size to improve CPU, storage, and network performance.
+Use a larger VM size to increase available CPU cores and avoid VM throttling.
+Enable Artifact Streaming to stream image layers on demand and reduce startup time for
+large images.
+Use Prepared Image Specification (PIS) to pre-cache stable container images for faster node
+scale-out.
+Toggle image pull type
+
+Toggle image pull type
+
+Caution
+
+This setting applies to all existing and future AKS clusters in the subscription. When
+possible, test the setting in a test subscription first. Consider opting in to this solution only as a
+last resort.
+
+Use the following AFEC flag instructions to toggle parallel images on or off.
+
+Behavior expectation if the feature is registered:
+
+By default, upgrading any node pool or cluster to Kubernetes 1.31 from a version that's earlier
+than 1.31 causes serial image pulling. Upgrading in Kubernetes 1.31 or a later version causes
+parallel pulling.
+Node pools or clusters that are already running Kubernetes 1.31 but were created before the
+subscription registration initially use parallel image pulling. However, any subsequent node
+image upgrade or Kubernetes version upgrade causes the node pool or cluster to use serial
+image pulling.
+For any new clusters or node pools that are created or upgraded to Kubernetes versions
+earlier than 1.31, registering for this feature has no effect. This limitation exists because
+parallel image pulling applies only to versions 1.31 and later.
+Performing an empty PUT on existing Kubernetes 1.31 node pools or clusters (that were
+created before subscription registration) doesn't immediately switch parallel image pulling to
+serial pulling. To trigger the change, the node must undergo a reimage. A reimage occurs only
+during a Kubernetes or node image upgrade. However, the PUT operation updates the flag in
+the database, and the change takes effect during the next upgrade.
+
+Azure CLI
+
+Enable serialized image pulls
+
+1. Check the feature registration state.
+
+Azure CLI
+
+az feature list \
+--namespace Microsoft.ContainerService \
+--subscription <subscription-id> \
+--query "[?contains(name, 'DisableParallelImagePulls')].{Name:name,
+State:properties.state}" \
+--output table
+
+The output resembles the following example.
+
+Output
+
+Name                                                   State
+-----------------------------------------------------  -------------
+Microsoft.ContainerService/DisableParallelImagePulls   NotRegistered
+
+2. Register the feature.
+
+Azure CLI
+
+az feature register \
+--namespace Microsoft.ContainerService \
+--name DisableParallelImagePulls \
+--subscription <subscription-id>
+
+3. Wait until the feature reports Registered , and then register the
+Microsoft.ContainerService resource provider.
+
+Azure CLI
+
+az provider register \
+--namespace Microsoft.ContainerService \
+--subscription <subscription-id> \
+--wait
+
+az provider show \
+--namespace Microsoft.ContainerService \
+--subscription <subscription-id> \
+--query registrationState \
+--output tsv
+
+4. Apply the setting by using one of the following options:
+
+Update and reimage an existing node pool.
+
+Azure CLI
+
+az aks nodepool update \
+--resource-group <resource-group> \
+--cluster-name <cluster-name> \
+--name <node-pool-name> \
+--max-surge 10% \
+--subscription <subscription-id>
+
+az aks nodepool upgrade \
+--resource-group <resource-group> \
+--cluster-name <cluster-name> \
+--name <node-pool-name> \
+--node-image-only \
+--subscription <subscription-id>
+
+Create a new node pool, which uses the setting when AKS provisions its nodes.
+
+Azure CLI
+
+az aks nodepool add \
+--resource-group <resource-group> \
+--cluster-name <cluster-name> \
+--name <new-node-pool-name> \
+--node-count <node-count> \
+--subscription <subscription-id>
+
+Roll back to parallel image pulls
+
+1. Unregister the feature.
+
+Azure CLI
+
+az feature unregister \
+--namespace Microsoft.ContainerService \
+--name DisableParallelImagePulls \
+--subscription <subscription-id>
+
+2. Wait until the feature reports Unregistered , and then register the
+Microsoft.ContainerService resource provider.
+
+Azure CLI
+
+az feature list \
+--namespace Microsoft.ContainerService \
+--subscription <subscription-id> \
+--query "[?contains(name, 'DisableParallelImagePulls')].{Name:name,
+State:properties.state}" \
+--output table
+
+az provider register \
+--namespace Microsoft.ContainerService \
+--subscription <subscription-id> \
+--wait
+
+az provider show \
+--namespace Microsoft.ContainerService \
+--subscription <subscription-id> \
+--query registrationState \
+--output tsv
+
+3. Apply the rollback by using one of the following options:
+
+Update and reimage an existing node pool.
+
+Azure CLI
+
+az aks nodepool update \
+--resource-group <resource-group> \
+--cluster-name <cluster-name> \
+--name <node-pool-name> \
+--max-surge 10% \
+--subscription <subscription-id>
+
+az aks nodepool upgrade \
+--resource-group <resource-group> \
+--cluster-name <cluster-name> \
+--name <node-pool-name> \
+--node-image-only \
+--subscription <subscription-id>
+
+Create a new node pool, which uses the rollback setting when AKS provisions its
+nodes.
+
+Azure CLI
+
+az aks nodepool add \
+--resource-group <resource-group> \
+--cluster-name <cluster-name> \
+--name <new-node-pool-name> \
+--node-count <node-count> \
+--subscription <subscription-id>
+
+After the reimage finishes, kubelet uses serializeImagePulls: false and pulls images in
+parallel.
+
+Note: The author created this article with assistance from AI. Learn more
+
+Last updated on 10/28/2026

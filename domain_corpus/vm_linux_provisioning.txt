@@ -1,0 +1,803 @@
+Troubleshoot Linux virtual machine
+deployment issues in Azure
+
+Applies to: ✔️ Linux VMs
+
+Note
+
+CentOS referenced in this article is a Linux distribution and will reach End Of Life (EOL).
+
+Consider your use and plan accordingly. For more information, see CentOS End Of Life
+
+guidance.
+
+When you try to create a new Azure Virtual Machine (VM), the common errors you encounter are
+
+provisioning failures or allocation failures.
+
+A provisioning failure happens when the OS image fails to load either due to incorrect
+
+preparatory steps or because of selecting the wrong settings during the image capture from
+
+the portal.
+
+An allocation failure results when the cluster or region either does not have resources
+
+available or cannot support the requested VM size.
+
+Important
+
+New! Try VM assist to resolve top issues. We recommend that you run VM assist for
+
+Windows   or VM assist for Linux     . These script-based diagnostic tools help you identify
+
+common issues that affect the Azure VM Guest Agent and overall VM health.
+
+If you're experiencing performance problems on VMs, run these tools first before you
+
+contact Microsoft Support.
+
+Summary
+
+This article helps you diagnose and resolve issues that occur when deploying Linux virtual
+
+machines (VMs) in Azure. It focuses on identifying where the deployment failed (deployment,
+
+provisioning, or OS boot) and shows you which logs and tools to use at each stage.
+
+Identify the Linux VM deployment failure stage
+
+Before troubleshooting, determine where the deployment failed:
+
+Deployment failed: Azure portal shows Deployment failed.
+
+Deployment succeeded but VM won't start: VM shows Stopped or Failed.
+
+VM running but inaccessible: Secure Shell (SSH) fails, boot hangs, or extensions fail.
+
+Symptom                                       Likely area
+
+Azure Resource Manager deployment fails        Template, quota, region, image, terms & conditions
+
+VM stuck in provisioning                           Cloud-init, extension, OS config
+
+VM running but no SSH                        Network, Network security group (NSG), SSH config
+
+Symptoms
+
+Provisioning failure
+
+A common provisioning failure occurs when you deploy a virtual machine from a custom Linux
+
+image. In this scenario:
+
+The VM stays in the Creating state for up to 40 minutes.
+
+Provisioning eventually fails.
+
+Azure reports an OS provisioning error.
+
+The following example shows this kind of error message:
+
+Note
+
+Make sure your Linux image is properly prepared (generalized).
+
+Output
+
+Deployment failed. Correlation ID: aaaa0000-bb11-2222-33cc-444444dddddd. {
+"status": "Failed",
+"error": {
+"code": "ResourceDeploymentFailure",
+"message": "The resource operation completed with terminal provisioning
+state 'Failed'.",
+"details": [
+{
+"code": "OSProvisioningInternalError",
+"message": "OS Provisioning failed for VM 'iWishThisWouldCreateVM01'
+due to an internal error: The VM encountered an error during deployment.
+Please visit https://aka.ms/linuxprovisioningerror for more information on remediation."
+}
+]
+}
+}
+
+When this problem occurs, the VM state shows as failed .
+
+Extra terms and conditions required
+
+Some Marketplace images (other than ones required by Azure) require the user to accept terms
+
+and conditions in order to deploy them.
+
+The following is a typical error message during deployment when using the Azure CLI to deploy
+
+these kind of Marketplace images:
+
+Output
+
+Message: Offer with PublisherId: 'xxxx', OfferId: 'XXXXlinux-aarch64' cannot
+be purchased due to validation errors.
+For more information see details. Correlation Id: 'aaaa0000-bb11-2222-33cc-
+444444dddddd' You have not accepted the legal terms on this subscription:
+'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
+for this plan. Before the subscription can be used, you need to accept the legal terms of the image. To read and accept legal terms, use the Azure CLI commands described at
+https://go.microsoft.com/fwlink/?linkid=2110637 or the PowerShell commands
+available at https://go.microsoft.com/fwlink/?linkid=862451. Alternatively,
+deploying via the Azure portal
+provides a UI experience for reading and accepting the legal terms. Offer details: publisher='llll' offer = 'xxxxxxx', sku = 'xxxxx-xxx,
+Correlation Id: 'aaaa0000-bb11-2222-33cc-444444dddddd'...
+
+Resolution
+
+For resolution, use one of the following options:
+
+Use Azure CLI.
+
+Use Azure PowerShell.
+
+Deploy a machine from the Azure portal and accept the terms and conditions during the
+
+deployment process.
+
+Why Linux VM provisioning failures occur
+
+Provisioning failures commonly occur for multiple reasons, including:
+
+Missing provisioning or incorrectly configured agent
+
+Verify that an agent exists and is working correctly by using cloud-init. If your image doesn't
+
+support this configuration, review these steps.
+
+Incorrect image configuration
+
+For guidance to set up images by using cloud-init, see Azure image requirements.
+
+Failed to accept terms and conditions for the particular image
+
+Accept terms and conditions by using PowerShell, Azure CLI, or the Azure portal.
+
+Troubleshoot provisioning failures
+
+To identify the reason for failed provisioning, start by examining the serial log. You can access this
+
+log by deploying the VM with Azure boot diagnostics enabled.
+
+You must deploy a new VM with boot diagnostics enabled so the VM that uses the failing image
+
+can access provisioning events in the serial log.
+
+Azure CLI
+
+# create resource group
+resourceGroup=myBrokenImageRG
+location=westus2
+az group create --name $resourceGroup --location $location
+# create storage account
+storageacct=mydiagdata$RANDOM
+az storage account create \
+--resource-group $resourceGroup \
+--name $storageacct \
+--sku Standard_LRS \
+--location $location
+# create VM
+vmName=iWishThisWouldCreateVM01
+brokenImageName=<ResourceID of brokenImage>
+sshPubkeyPath=""
+az vm create \
+--resource-group $resourceGroup \
+--name $vmName \
+--image $brokenImageName \
+--admin-username azadmin \
+--ssh-key-value $sshPubkeyPath \
+--boot-diagnostics-storage $storageacct
+
+Note
+
+Replace the following values as they map to your situation: 1$resourceGroup , $location ,
+
+$storageacct , $vmName , $brokenImageName , and $sshPubkeyPath .
+
+Check the serial console
+
+To determine why provisioning failed, examine the serial console log. This log captures early boot
+
+and provisioning events.
+
+You must enable boot diagnostics when you create the VM. If your image consistently fails to
+
+provision, deploy a new VM by using the same image with boot diagnostics enabled. Then,
+
+download the serial log by using the Azure portal or Azure CLI.
+
+Azure CLI
+
+az vm boot-diagnostics get-boot-log-uris --name $vmName --resource-group
+$resourceGroup
+
+Note
+
+Replace the following values as they map to your situation: $resourceGroup and $vmName .
+
+Understand the serial log for system events and
+provisioning events
+
+When you create the VM, cloud-init starts up and tries to take the following actions:
+
+Mount an ISO file.
+
+Establish network connectivity.
+
+Set the properties that you pass during VM creation.
+
+Mount the ephemeral disk (on supported VM sizes).
+
+Notify the Azure platform that the initial OS config is completed.
+
+How to interpret the serial console log
+
+The serial console captures early boot activity, including:
+
+Kernel initialization
+
+Network configuration
+
+cloud-init execution
+
+Azure Linux VM Agent startup
+
+You do not need to understand every entry. Instead:
+
+1. Identify the last successful subsystem (networking, cloud-init, SSH).
+2. Look immediately after for errors such as error , fail , or exception .
+3. Match the failure point to the common errors section below.
+
+System events and   Serial log
+key information
+
+Kernel release and    [ 0.000000] Linux version 5.4.0-1031-azure (buildd@lcy01-amd64-021) (gcc version 7.5.0 (Ubuntu 7.5.0-
+kernel version
+
+Kernel command-    [ 0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-5.4.0-1031-azure root=UUID=8c0a4742-2f51-40b4-b659
+line options          [ 0.503399] Kernel command line: BOOT_IMAGE=/boot/vmlinuz-5.4.0-1031-azure root=UUID=8c0a4742-2f51-40
+
+Systemd version      [ 8.626739] systemd[1]: systemd 237 running in system mode. (+PAM +AUDIT +SELINUX +IMA +APPARMOR +SMA
+
+Systemd targets      [ [0;32m OK [0m] Reached target Swap.
+reached             [ [0;32m OK [0m] Reached target User and Group Name Lookups.
+
+[ [0;32m OK [0m] Reached target Slices.
+
+[ [0;32m OK [0m] Reached target Local File Systems (Pre).
+
+[ [0;32m OK [0m] Reached target Local Encrypted Volumes.
+
+System events and   Serial log
+key information
+
+[ [0;32m OK [0m] Reached target Local File Systems.
+
+[ [0;32m OK [0m] Reached target System Time Synchronized.
+
+[ [0;32m OK [0m] Reached target Network (Pre).
+
+[ [0;32m OK [0m] Reached target Network.
+
+[ [0;32m OK [0m] Reached target Host and Network Name Lookups.
+
+[ [0;32m OK [0m] Reached target Cloud-config availability.
+
+[ [0;32m OK [0m] Reached target System Initialization
+
+[ [0;32m OK [0m] Reached target Timers.
+
+[ [0;32m OK [0m] Reached target Paths.
+
+[ [0;32m OK [0m] Reached target Network is Online.
+
+[ [0;32m OK [0m] Reached target Remote File Systems (Pre).
+
+[ [0;32m OK [0m] Reached target Remote File Systems.
+
+[ [0;32m OK [0m] Reached target Sockets.
+
+[ [0;32m OK [0m] Reached target Basic System.
+
+[ [0;32m OK [0m] Reached target Login Prompts.
+
+Common systemd    [ [0;32m OK [0m] Reached target Network (Pre).
+networking targets    [ [0;32m OK [0m] Reached target Network.
+across different       [ [0;32m OK [0m] Reached target Network is Online.
+distros
+
+In-depth            Starting Network Time Synchronization...
+networking status    [ [0;32m OK [0m] Started Network Time Synchronization.
+and networking      Starting Initial cloud-init job (pre-networking)...
+targets for Ubuntu    [ [0;32m OK [0m] Started Initial cloud-init job (pre-networking).
+and distros where     [ [0;32m OK [0m] Reached target Network (Pre).
+system networking    Starting Network Service...
+is managed by       [ [0;32m OK [0m] Started Network Service.
+systemd-network .    Starting Wait for Network to be Configured...
+
+Starting Network Name Resolution...
+
+[ [0;32m OK [0m] Started Network Name Resolution.
+
+[ [0;32m OK [0m] Reached target Network.
+
+[ [0;32m OK [0m] Reached target Host and Network Name Lookups.
+
+[ [0;32m OK [0m] Started Wait for Network to be Configured.
+
+[ [0;32m OK [0m] Reached target Network is Online.
+
+Starting Dispatcher daemon for systemd-networkd...
+
+[ [0;32m OK [0m] Started Dispatcher daemon for systemd-networkd.
+
+In-depth            Starting Read and set NIS domainname from /etc/sysconfig/network...
+networking status    [ [32m OK [0m] Started Read and set NIS domainname from /etc/sysconfig/network.
+and networking      Starting Import network configuration from initramfs...
+targets for           [ [32m OK [0m] Started Import network configuration from initramfs.
+RHEL/CentOS and    Starting Initial cloud-init job (pre-networking)...
+distros where        [ [32m OK [0m] Started Initial cloud-init job (pre-networking).
+system networking    [ [32m OK [0m] Reached target Network (Pre).
+is managed by       Starting Network Manager...
+Network Manager .                                               [ [32m OK [0m] Started Network Manager.
+
+Starting Network Manager Wait Online...
+
+Starting Network Manager Script Dispatcher Service...
+
+[ [32m OK [0m] Started Network Manager Script Dispatcher Service.
+
+[ [32m OK [0m] Started Network Manager Wait Online.
+
+Starting LSB: Bring up/down networking...
+
+[ [32m OK [0m] Started LSB: Bring up/down networking.
+
+[ [32m OK [0m] Reached target Network.
+
+[ [32m OK [0m] Reached target Network is Online.
+
+In-depth            Starting Initial cloud-init job (pre-networking)...
+networking status    [ [0;32m OK [0m] Reached target Host and Network Name Lookups.
+and networking      [ [0;32m OK [0m] Started Initial cloud-init job (pre-networking).
+targets for           [ [0;32m OK [0m] Reached target Network (Pre).
+SUSE/SLES and       Starting wicked DHCPv6 supplicant service...
+distros where        Starting wicked DHCPv4 supplicant service...
+system networking    Starting wicked AutoIPv4 supplicant service...
+is managed by       [ [0;32m OK [0m] Started wicked DHCPv6 supplicant service.
+Wicked .             [ [0;32m OK [0m] Started wicked DHCPv4 supplicant service.
+
+[ [0;32m OK [0m] Started wicked AutoIPv4 supplicant service.
+
+Starting wicked network management service daemon...
+
+System events and   Serial log
+key information
+
+[ [0;32m OK [0m] Started wicked network management service daemon.
+
+Starting wicked network nanny service...
+
+[ [0;32m OK [0m] Started wicked network nanny service.
+
+Starting wicked managed network interfaces...
+
+[ [0;31m* [0;1;31m* [0m [0;31m* [0m] A start job is running for wicked m…etwork interfaces (22s / no
+
+[K[ [0;31m* [0;1;31m* [0m [0;31m* [0m] A start job is running for wicked m…etwork interfaces (28s / n
+
+[K[ [0;31m* [0;1;31m* [0m [0;31m* [0m] A start job is running for wicked m…etwork interfaces (32s / n
+
+[K[ [0;32m OK [0m] Started wicked managed network interfaces.
+
+[ [0;32m OK [0m] Reached target Network.
+
+[ [0;32m OK [0m] Reached target Network is Online.
+
+Did boot reach far    Starting Initial cloud-init job (pre-networking)...
+enough for cloud-    Starting Initial cloud-init job (metadata service crawler)...
+init to start?
+
+Cloud-init version     [ 22.446387] cloud-init[703]: Cloud-init v. 20.3-2-g371b392c-0ubuntu1~18.04.1 running 'init-local' at
+and cloud-init        [ 28.357120] cloud-init[837]: Cloud-init v. 20.3-2-g371b392c-0ubuntu1~18.04.1 running 'init' at Wed,
+stages reached       [ 50.421009] cloud-init[1445]: Cloud-init v. 20.3-2-g371b392c-0ubuntu1~18.04.1 running 'modules:confi
+
+[ 51.338792] cloud-init[1541]: Cloud-init v. 20.3-2-g371b392c-0ubuntu1~18.04.1 running 'modules:final
+
+[ 51.366837] cloud-init[1541]: Cloud-init v. 20.3-2-g371b392c-0ubuntu1~18.04.1 finished at Wed, 28 Oc
+
+Network interfaces    [ 28.381544] cloud-init[837]: ci-info: ++++++++++++++++++++++++++++++++++++++Net device info+++++++++
+(NICs), NIC states     [ 28.396781] cloud-init[837]: ci-info: +--------+------+-----------------------------+---------------
+(up/down), and NIC   [ 28.416501] cloud-init[837]: ci-info: | Device | Up | Address | Mask | Scope | Hw-Address |
+IP addresses. Shows   [ 28.427493] cloud-init[837]: ci-info: +--------+------+-----------------------------+---------------
+if NIC IP addresses    [ 28.446544] cloud-init[837]: ci-info: | eth0 | True | 10.0.0.4 | 255.255.255.0 | global | 00:0d:3a:c
+were properly        [ 28.460031] cloud-init[837]: ci-info: | eth0 | True | fe80::20d:3aff:fec6:17d5/64 | . | link | 00:0d
+configured and       [ 28.476415] cloud-init[837]: ci-info: | lo | True | 127.0.0.1 | 255.0.0.0 | host | . |
+assigned. IP          [ 28.487962] cloud-init[837]: ci-info: | lo | True | ::1/128 | . | host | . |
+address assignment                                               [ 28.498191] cloud-init[837]: ci-info: +--------+------+-----------------------------+---------------
+could either be
+dynamic through
+DHCP or statically
+configured.
+
+IP routes (IPv4 and    [ 28.508190] cloud-init[837]: ci-info: ++++++++++++++++++++++++++++++Route IPv4 info+++++++++++++++++
+IPv6). Shows IP       [ 28.522189] cloud-init[837]: ci-info: +-------+-----------------+----------+-----------------+------
+routes for various     [ 28.531173] cloud-init[837]: ci-info: | Route | Destination | Gateway | Genmask | Interface | Flags
+endpoints such as    [ 28.549782] cloud-init[837]: ci-info: +-------+-----------------+----------+-----------------+------
+the VNet subnet,     [ 28.562896] cloud-init[837]: ci-info: | 0 | 0.0.0.0 | 10.0.0.1 | 0.0.0.0 | eth0 | UG |
+the Azure endpoint   [ 28.571653] cloud-init[837]: ci-info: | 1 | 10.0.0.0 | 0.0.0.0 | 255.255.255.0 | eth0 | U |
+( 168.63.129.16 ),     [ 28.580192] cloud-init[837]: ci-info: | 2 | 168.63.129.16 | 10.0.0.1 | 255.255.255.255 | eth0 | UGH
+and Azure Instance   [ 28.587633] cloud-init[837]: ci-info: | 3 | 169.254.169.254 | 10.0.0.1 | 255.255.255.255 | eth0 | UG
+Metadata            [ 28.600728] cloud-init[837]: ci-info: +-------+-----------------+----------+-----------------+------
+Server/IMDS                                               [ 28.611117] cloud-init[837]: ci-info: +++++++++++++++++++Route IPv6 info+++++++++++++++++++
+endpoint                                               [ 28.619534] cloud-init[837]: ci-info: +-------+-------------+---------+-----------+-------+
+( 169.254.169.254 ).
+[ 28.629292] cloud-init[837]: ci-info: | Route | Destination | Gateway | Interface | Flags |
+
+[ 28.638596] cloud-init[837]: ci-info: +-------+-------------+---------+-----------+-------+
+
+[ 28.647791] cloud-init[837]: ci-info: | 1 | fe80::/64 | :: | eth0 | U |
+
+[ 28.660622] cloud-init[837]: ci-info: | 3 | local | :: | eth0 | U |
+
+[ 28.670776] cloud-init[837]: ci-info: | 4 | ff00::/8 | :: | eth0 | U |
+
+[ 28.691506] cloud-init[837]: ci-info: +-------+-------------+---------+-----------+-------+
+
+SSH authorized       ci-info: ++++++++++++++++++++++++++Authorized keys from /home/azureuser/.ssh/authorized_keys for user
+keys for users on     ci-info: +---------+---------------------------------------------------------------------------------
+the VM. The         ci-info: | Keytype | Fingerprint (sha256) | Options | Comment |
+authorized_keys    ci-info: +---------+---------------------------------------------------------------------------------
+file in SSH specifies   ci-info: | ssh-rsa | 88:b0:2a:ce:f5:91:49:a2:01:07:a4:e5:db:b3:8c:3e:7e:1f:52:83:53:3c:83:4f:a3:a7:17
+the SSH keys that     ci-info: +---------+---------------------------------------------------------------------------------
+can be used for
+logging into the
+user account for
+which the file is
+configured.
+
+SSH host key         Starting OpenSSH Server Key Generation...
+generation. A host    [ [32m OK [0m] Started OpenSSH Server Key Generation.
+key is a
+
+System events and   Serial log
+key information
+
+cryptographic key    [ 40.437735] cloud-init[837]: Generating public/private rsa key pair.
+used for             [ 40.451048] cloud-init[837]: Your identification has been saved in /etc/ssh/ssh_host_rsa_key.
+authenticating       [ 40.473777] cloud-init[837]: Your public key has been saved in /etc/ssh/ssh_host_rsa_key.pub.
+computers in the     [ 40.489730] cloud-init[837]: The key fingerprint is:
+SSH protocol. Host    [ 40.501705] cloud-init[837]: SHA256:NGxA6sf9EAMtczaFSBSJqiGkafEZuPUykNLxefbXofM root@myVmName
+keys are key pairs,    [ 40.686610] cloud-init[837]: Generating public/private dsa key pair.
+typically using the    [ 40.712350] cloud-init[837]: Your identification has been saved in /etc/ssh/ssh_host_dsa_key.
+RSA, DSA, or         [ 40.721901] cloud-init[837]: Your public key has been saved in /etc/ssh/ssh_host_dsa_key.pub.
+ECDSA algorithms.    [ 40.721966] cloud-init[837]: The key fingerprint is:
+Public host keys are                                               [ 40.722011] cloud-init[837]: SHA256:QjoxEw9PNOg0P3LW6wnSZzjsfQQ4vhW8S0dAuNWkWHM root@myVmName
+stored on and/or
+[ 40.722606] cloud-init[837]: Generating public/private ecdsa key pair.
+distributed to SSH
+[ 40.722650] cloud-init[837]: Your identification has been saved in /etc/ssh/ssh_host_ecdsa_key.
+clients, and private
+[ 40.722690] cloud-init[837]: Your public key has been saved in /etc/ssh/ssh_host_ecdsa_key.pub.
+keys are stored on
+[ 40.722734] cloud-init[837]: The key fingerprint is:
+SSH servers.
+[ 40.722774] cloud-init[837]: SHA256:BaFqan71k4blzY8TQrLQOavMWoKHgUDgxEAuB0ouJCo root@myVmName
+
+[ 41.063239] cloud-init[837]: Generating public/private ed25519 key pair.
+
+[ 41.091125] cloud-init[837]: Your identification has been saved in /etc/ssh/ssh_host_ed25519_key.
+
+[ 41.120794] cloud-init[837]: Your public key has been saved in /etc/ssh/ssh_host_ed25519_key.pub.
+
+[ 41.154126] cloud-init[837]: The key fingerprint is:
+
+[ 41.157135] cloud-init[837]: SHA256:KsKfIKjwGpMgbYYved5v5oNE6v6eeUwI4AxeeigXk14 root@myVmName
+
+Dump of ssh host     <14>Oct 28 17:47:00 ec2: #############################################################
+key fingerprints.      <14>Oct 28 17:47:00 ec2: -----BEGIN SSH HOST KEY FINGERPRINTS-----
+
+<14>Oct 28 17:47:00 ec2: 1024 SHA256:QjoxEw9PNOg0P3LW6wnSZzjsfQQ4vhW8S0dAuNWkWHM root@myVmName (DSA)
+
+<14>Oct 28 17:47:00 ec2: 256 SHA256:BaFqan71k4blzY8TQrLQOavMWoKHgUDgxEAuB0ouJCo root@myVmName (ECDSA)
+
+<14>Oct 28 17:47:00 ec2: 256 SHA256:KsKfIKjwGpMgbYYved5v5oNE6v6eeUwI4AxeeigXk14 root@myVmName (ED2551
+
+<14>Oct 28 17:47:00 ec2: 2048 SHA256:NGxA6sf9EAMtczaFSBSJqiGkafEZuPUykNLxefbXofM root@myVmName (RSA)
+
+<14>Oct 28 17:47:00 ec2: -----END SSH HOST KEY FINGERPRINTS-----
+
+<14>Oct 28 17:47:00 ec2: #############################################################
+
+Dump of ssh host     -----BEGIN SSH HOST KEY KEYS-----
+keys.                ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBFzu1pBMlq3g/8ztkQo+ZukigmLzQ
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIbGOVk/IMfL+RZBDo6YlfbKncVTIBy7wSrqL5ixX6yZ root@myVmName
+
+ssh-rsa
+
+AAAAB3NzaC1yc2EAAAADAQABAAABAQDnH5sIIEFi2ne6CMk1jscVQ289i4idOMJt3WwzHR1lOgJf9kPY+WzmFw71Ai9ZEpqSTpYWx
+
+root@myVmName
+
+-----END SSH HOST KEY KEYS-----
+
+Did the SSH server    Starting OpenBSD Secure Shell server...
+start?               [ [0;32m OK [0m] Started OpenBSD Secure Shell server.
+
+Starting OpenSSH server daemon...
+
+[ [32m OK [0m] Started OpenSSH server daemon.
+
+Starting OpenSSH Daemon...
+
+[ [0;32m OK [0m] Started OpenSSH Daemon.
+
+Are user sessions     Starting Accounts Service...
+and user logins       Starting Permit User Sessions...
+permitted? Is the     Starting Login Service...
+VM showing a user   [ [0;32m OK [0m] Started Permit User Sessions.
+login prompt?        [ [0;32m OK [0m] Started Login Service.
+
+[ [0;32m OK [0m] Reached target Login Prompts.
+
+[ [0;32m OK [0m] Started Accounts Service.
+
+Ubuntu 18.04.5 LTS myVmName ttyS0
+
+myVmName login:
+
+Did the Azure Linux   [ [0;32m OK [0m] Started Azure Linux Agent.
+Agent successfully    2020/10/28 17:46:52.082569 INFO Daemon Azure Linux Agent Version:2.2.45
+start?
+
+From the Azure       2020/10/28 17:46:52.586765 INFO Daemon Finished provisioning
+Linux Agent's point
+of view, did the VM
+successfully finish
+provisioning? Was
+the VM extension
+handler started by
+the Azure Linux
+Agent after
+
+System events and   Serial log
+key information
+
+provisioning
+succeeded? The
+Azure Linux Agent
+only starts the VM
+extension handler if
+it detects VM
+
+provisioning
+succeeded.
+
+Were there any       Search for fail , error , warn , and exception in the serial logs.
+errors, failures, or
+exceptions in the
+serial log?
+
+Common errors
+
+Disabled Universal Disk Format (UDF) module
+
+Error In the serial log:
+
+Output
+
+[   10.855501] cloud-init[732]: Cloud-init v. 20.4.1-0ubuntu1~18.04.1 running
+'init-local' at Thu, 28 Jan 2021 23:43:02 +0000. Up 10.68 seconds.
+[   10.869581] cloud-init[732]: 2021-01-28 23:43:03,097 - azure.py[WARNING]:
+/dev/sr0 was not mountable
+[   10.875608] cloud-init[732]: 2021-01-28 23:43:03,106 - azure.py[ERROR]: No
+Azure metadata found
+[   10.885776] cloud-init[732]: 2021-01-28 23:43:03,107 - azure.py[ERROR]:
+Could not crawl Azure metadata: No Azure metadata found
+[   14.634117] cloud-init[732]: 2021-01-28 23:43:06,876 - azure.py[WARNING]:
+Reported failure to Azure fabric.
+
+Error in waagent.log:
+
+Output
+
+"UDF driver Blocklisted 2020/09/11 19:16:40.240016 ERROR Daemon Provisioning
+failed: [ProtocolError] [CopyOvfEnv] Error mounting dvd: [OSUtilError] Failed
+to mount dvd deviceInner error: [mount -o ro -t udf,iso9660 /dev/sr0
+/mnt/cdrom/secure] returned 32: mount: /mnt/cdrom/secure: wrong fs type, bad
+option, bad superblock on /dev/sr0, missing codepage or helper program, or
+other error."
+
+Cause
+
+The kernel doesn't load the UDF driver. Virtual machines (VMs) with cloud-init 21.1 or older need
+
+this driver to provision. For more information, see image requirements.
+
+VMs with cloud-init 21.2 or newer deploy successfully. However, custom data isn't accessible to
+
+these VMs, preventing passwords and other sensitive information from also being deployed.
+
+When a VM is first provisioned on Azure, the Azure host presents a provisioning cdrom iso
+
+disk to the VM. This provisioning disk is presented to the VM through /dev/sr0 . In the
+
+provisioning disk, there's a provisioning manifest that contains a VM's provisioning information.
+
+The in-VM provisioning agent is expected to mount the provisioning disk, read the provisioning
+
+manifest, and provision the VM accordingly.
+
+Because the provisioning disk is a cdrom iso disk , the Linux kernel requires the UDF driver to
+
+mount this disk. Microsoft documentation for Linux images references this requirement. For this
+
+VM, logs indicate that the provisioning disk didn't mount and VM provisioning failed. The most
+
+likely reason is missing or blocked UDF drivers.
+
+Solution
+
+Configure the UDF driver to be loaded by the kernel.
+
+A common way to block UDF drivers is through configurations within /etc/modprobe.d/ . Work
+
+with the image owner to make sure that Linux UDF drivers are present and not blocked. For more
+
+information, see this article about blocking and unblocking kernel drivers     .
+
+Unicode characters in VM tags issue
+
+Error in cloud-init.log:
+
+Output
+
+File "/usr/lib/python2.7/site-
+packages/cloudinit/sources/DataSourceAzure.py", line 1316, in _get_metadata_from_imds
+except json.decoder.JSONDecodeError:
+AttributeError: 'module' object has no attribute 'JSONDecodeError'
+
+Cause
+
+This problem occurs because VM tags have non-ASCII characters and the version of cloud-init is
+
+earlier than 20.3.
+
+Solution
+
+Either use or ensure your image supports cloud-init 20.3 or newer or remove non-ASCII
+
+characters from the VM tags.
+
+Password with Unicode characters
+
+Error in cloud-init.log:
+
+Output
+
+File "/usr/lib/python2.7/site-packages/cloudinit/sources/DataSourceAzure.py",
+line 1153, in encrypt_pass
+return crypt.crypt(password, salt_id + util.rand_str(strlen=16))
+File "/usr/lib64/python2.7/crypt.py", line 55, in crypt
+return _crypt.crypt(word, salt)
+UnicodeEncodeError: 'ascii' codec can't encode characters in position 10-11:
+ordinal not in range(128)
+
+Cause
+
+This problem occurs because the provided password includes unsupported (non-ASCII)
+
+characters.
+
+Solution
+
+Provide a password that includes only ASCII characters.
+
+DHCLIENT permission
+
+Error in cloud-init.log:
+
+Output
+
+Command: ['/var/tmp/cloud-init/cloud-init-dhcp-yd8mvxud/dhclient', '-1', '-v',
+'-lf', '/var/tmp/cloud-init/cloud-init-dhcp-yd8mvxud/dhcp.leases', '-pf',
+'/var/tmp/cloud-init/cloud-init-dhcp-yd8mvxud/dhclient.pid', 'eth0', '-sf',
+'/bin/true']
+
+Exit code: -
+Reason: [Errno 13] Permission denied: b'/var/tmp/cloud-init/cloud-init-dhcp-
+yd8mvxud/dhclient'
+
+Cause
+
+Older versions of cloud-init (earlier than version 20.3) use Dynamic Host Configuration Protocol
+
+(DHCP) by copying and running dhclient within /var/tmp . If the VM mounts /var/tmp as
+
+noexec (no execution), DHCP fails because dhclient doesn't have permissions to run within
+
+/var/tmp .
+
+Cloud-init version 20.3 and later versions contain a fix that falls back and runs dhclient as-is (by
+
+not copying and running it in /var/tmp  if there are permissions problems).
+
+Solution
+
+For VMs that run cloud-init earlier than version 20.3, configure the VM so that /var/tmp isn't
+
+mounted as noexec . Alternatively, upgrade the VM cloud-init package to version 20.3 or a later
+
+version.
+
+Note
+
+The dhclient permission problem was resolved in cloud-init 22.4 and later versions. For
+
+more information, see cloud-init issues 3956     .
+
+Get more logs for Linux VM provisioning
+failures
+
+If you need more logs from the VM to understand the problems, use a pre-provisioned user to
+
+log in into the serial console serial console. If you don't have a pre-provisioned user, you can
+
+either re-create the image to include one, or use the AZ VM Repair tool to mount the OS disk of
+
+the VM that didn't provision to another VM.
+
+Azure CLI
+
+az vm repair create  \
+--resource-group $resourceGroup \
+--name $vmName \
+--repair-username repairadm \
+--repair-password $password \
+--repair-vm-name repairVM \
+--verbose
+
+Note
+
+Replace the following values as they map to your situation: $resourceGroup , $vmName , and
+
+$password .
+
+Understand the cloud-init.log
+
+When you have access to the cloud-init logs, review the cloud-init troubleshooting
+
+documentation.
+
+Collect activity logs
+
+To start troubleshooting, collect the activity logs to identify the error that's associated with the
+
+issue. The following links contain detailed information about the process to follow.
+
+View deployment operations
+
+View activity logs to manage Azure resources
+
+Get support
+
+If you referred to the guidance but still can't troubleshoot the problem, contact Microsoft
+
+Support. Select the appropriate product and support topic to engage the correct support team.
+
+Selecting the case product:
+
+Bash
+
+Product Family: Azure
+Product: Virtual Machine Running Linux
+Support Topic: <COMPLETE>
+Support Subtopic: <COMPLETE>
+
+Last updated on 07/10/2026

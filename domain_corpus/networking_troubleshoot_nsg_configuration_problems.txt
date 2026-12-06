@@ -1,0 +1,31 @@
+Troubleshoot network security group
+configuration problems
+
+Summary
+
+This article describes common Azure Bastion network security group (NSG) configuration problems
+and how to fix them.
+
+Common problems and resolutions
+
+Problem              Description                         Resolution
+
+Unable to create an    When you try to create an NSG on the     If you create and apply an NSG to
+NSG on               Azure Bastion subnet, you get the       AzureBastionSubnet, make sure you add
+AzureBastionSubnet     following error: 'Network security        the required rules to the NSG. For a list of
+group <NSG name> doesn't have       required rules, see Working with NSG
+necessary rules for Azure Bastion        access and Azure Bastion     . If you don't
+Subnet AzureBastionSubnet".          add these rules, the NSG creation or
+update fails.
+
+For an example of the NSG rules, see the
+quickstart template     . For more
+information, see NSG guidance for Azure
+Bastion.
+
+Resources
+
+Azure Bastion FAQ
+Working with NSG access and Azure Bastion
+
+Last updated on 04/27/2026

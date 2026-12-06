@@ -1,0 +1,87 @@
+Azure Linux VMs running Linux VM Agent
+2.1.5 or 2.1.6 cannot process extensions
+
+Applies to: ✔️ Linux VMs
+
+Original KB number: 3200481
+
+Summary
+
+This article provides information about resolving a problem in which Azure Linux VMs that are
+running Azure Linux VM Agent 2.1.5 or 2.1.6 cannot process extensions.
+
+Important
+
+New! Try VM assist to resolve top issues. We recommend that you run VM assist for
+Windows   or VM assist for Linux     . These script-based diagnostic tools help you identify
+common issues that affect the Azure VM Guest Agent and overall VM health.
+
+If you're experiencing performance problems on VMs, run these tools first before you contact
+Microsoft Support.
+
+Symptoms
+
+Azure Linux virtual machines (VMs) that are running Azure Linux VM Agent 2.1.5 or 2.1.6
+experience the following issues if they receive more than one automatic update of Azure Linux VM
+Agent:
+
+Inability to process extensions, such as install, delete, update, or get extension status
+Abnormal high CPU consumption during the Azure Linux VM Agent process
+
+Resolution
+
+To resolve this issue, manually upgrade Azure Linux VM Agent to the latest version by using the
+following commands.
+
+SUSE Linux Enterprise Server 12 SP1 (update to 2.2.0)
+
+Bash
+
+zypper refresh
+
+Bash
+
+zypper lu
+
+Bash
+
+zypper up python-azure-agent
+
+Bash
+
+sudo systemctl restart waagent.service
+
+Ubuntu 16.10 (updated version of 2.1.5)
+
+Bash
+
+apt install walinuxagent
+
+Bash
+
+systemctl restart walinuxagent
+
+Debian 9 (update to 2.2.0)
+
+Bash
+
+apt install waagent
+
+Bash
+
+service walinuxagent restart
+
+If you installed Azure Linux VM Agent 2.1.5 or 2.1.6 from GitHub directly, you can uninstall that
+version, and then install the currently supported Azure Linux VM Agent package version.
+
+Workaround
+
+To work around this issue, restart the Azure Linux VM Agent service. This restores the functionality
+and performance of the VMs but does not resolve the issue. To apply the workaround, run the
+following command:
+
+Bash
+
+service walinuxagent restart
+
+Last updated on 01/15/2026

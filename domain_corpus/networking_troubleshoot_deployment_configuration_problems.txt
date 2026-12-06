@@ -1,0 +1,51 @@
+Troubleshoot deployment and configuration
+problems
+
+Summary
+
+This article describes common Azure Bastion deployment and configuration problems and their
+resolutions.
+
+Common problems and resolutions
+
+Problem       Description       Resolution
+
+Failed to add   When you try to   For most address spaces, add a subnet named AzureBastionSubnet to
+subnet error    use Deploy        your virtual network before you select Deploy Bastion.
+Bastion in the
+portal, you get a
+Failed to add
+subnet error.
+
+Deployment    Deployment of     Review any error messages and raise a support request in the Azure
+failures         Azure Bastion       portal as needed. Deployment failures can result from Azure
+fails with errors.    subscription limits, quotas, and constraints. Specifically, you might
+encounter a limit on the number of public IP addresses allowed per
+subscription that causes the Azure Bastion deployment to fail.
+
+Moving        You want to      Moving a virtual network with Bastion isn't directly supported. You
+virtual        move your        must first delete Bastion from the virtual network, then move the virtual
+network to       virtual network    network to the new resource group. Once the virtual network is in the
+another         to a different     new resource group, you can deploy Bastion to the virtual network.
+resource        resource group.
+group
+
+Force-          You're             Force-tunneling with Azure Bastion isn't supported if you're advertising
+tunneling        advertising a      a default route over ExpressRoute or VPN. Azure Bastion needs to
+Internet traffic   default route      communicate with certain internal endpoints. Ensure the host virtual
+(0.0.0.0/0) over    network isn't linked to a private DNS zone with these exact names:
+ExpressRoute or    management.azure.com , blob.core.windows.NET , core.windows.NET ,
+VPN.              vaultcore.windows.NET , vault.azure.NET , or azure.com . You can use
+
+Problem       Description       Resolution
+
+private DNS zones ending with these names (for example:
+privatelink.blob.core.windows.NET ). Azure Bastion isn't supported
+with Azure Private DNS Zones in national clouds.
+
+Resources
+
+Azure Bastion FAQ
+Azure Bastion configuration settings
+
+Last updated on 04/27/2026

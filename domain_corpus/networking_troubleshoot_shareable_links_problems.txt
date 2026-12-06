@@ -1,0 +1,27 @@
+Troubleshoot shareable links problems in
+Azure Bastion
+
+Summary
+
+This article describes common shareable links problems in Azure Bastion and their resolutions.
+
+Common problems and resolutions
+
+Problem          Description                Resolution
+
+Custom domains   Custom domains aren't     Custom domains aren't supported with Bastion shareable
+not supported     supported with Bastion         links. Users receive a certificate error when they try to add
+shareable links.                 specific domains in the CN/SAN of the Bastion host
+certificate. This limitation is current.
+
+Reset Password    Reset Password button     Some organizations have company policies that require a
+not available for    appears but doesn't work    password reset when a user signs in to a local account for
+shareable link       for local users connecting     the first time. When you use shareable links, you can't
+users             through a shareable link.     change the password, even though a "Reset Password"
+button might appear. This limitation is known.
+
+Resources
+
+Azure Bastion FAQ
+
+Last updated on 04/27/2026

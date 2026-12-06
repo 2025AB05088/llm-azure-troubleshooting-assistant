@@ -1,0 +1,72 @@
+How to reset network interface for Azure
+Windows VM
+
+Applies to: ✔️ Windows VMs
+
+Summary
+
+This article shows how to reset the network interface for Azure Windows VM to resolve issues when
+you can't connect to Microsoft Azure Windows Virtual Machine (VM) after:
+
+You disable the default Network Interface (NIC).
+You manually set a static IP for the NIC.
+
+The following article also introduces how to view and change settings for a NIC, which might help
+you:
+
+Create, change, or delete a network interface
+
+Reset the NIC using Azure portal, Azure PowerShell or
+Azure CLI
+
+Note
+
+We recommend using the az vm repair reset-nic command to reset the NIC. To run this
+command, see the following "Azure CLI" tab.
+
+Portal
+
+1. Go to the Azure portal     .
+
+2. Select the affected Virtual Machine.
+
+3. Select Networking and then select the network Interface of the VM.
+
+4. Select IP configurations.
+
+5. Select the IP.
+
+6. If the Private IP assignment isn't Static, change it to Static.
+
+7. Change the IP address to another IP address that is available in the Subnet.
+
+8. The virtual machine restarts to initialize the new NIC to the system.
+
+9. Try to use RDP to connect to your machine. If successful, you can change the Private IP
+address back to the original if you would like. Otherwise, you can keep it.
+
+Delete the unavailable NICs
+
+After you can remote desktop to the machine, you must delete the old NICs to avoid the potential
+problem:
+
+1. Open Device Manager.
+
+2. Select View > Show hidden devices.
+
+3. Select Network Adapters.
+
+4. Check for the adapters named as "Microsoft Hyper-V Network Adapter".
+
+5. You might see an unavailable adapter that is grayed out. Right-click the adapter and then
+select Uninstall.
+
+Note
+
+Only uninstall the unavailable adapters that have the name "Microsoft Hyper-V Network
+Adapter". If you uninstall any of the other hidden adapters, it could cause additional
+issues.
+
+6. Now all unavailable adapters should be cleared of your system.
+
+Last updated on 01/17/2026

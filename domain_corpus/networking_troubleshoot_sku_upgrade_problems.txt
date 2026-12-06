@@ -1,0 +1,36 @@
+Troubleshoot Azure Bastion SKU
+upgrade problems
+
+Summary
+
+This article describes common problems encountered when upgrading your Azure Bastion SKU and
+their resolutions. For upgrade instructions, see View or upgrade an Azure Bastion SKU.
+
+Common problems and resolutions
+
+Problem       Description              Resolution
+
+Upgrade fails   When you try to upgrade   Verify you have Contributor or Owner role on the resource
+to start         your Bastion SKU, the     group containing your Bastion host.
+operation fails
+immediately.
+
+Upgrade fails    Upgrade from Developer   Create a subnet named AzureBastionSubnet with a /26 or
+with subnet    SKU fails with a subnet-     larger prefix before upgrading. The Developer SKU uses shared
+error             related error.                 infrastructure, while Basic, Standard, and Premium require a
+dedicated subnet.
+
+Upgrade times  The upgrade operation    The upgrade process typically takes approximately 10 minutes.
+out              takes longer than          Wait a few minutes and check the Bastion host status in the
+expected or times out.       portal. If the status shows updating, wait for completion. If the
+status shows failed, try the upgrade again.
+
+Features not     After upgrading,           Features must be explicitly enabled after upgrading. Go to your
+available after   expected features aren't    Bastion host, select Configuration, and enable the desired
+upgrade          available.                   features available for your new SKU tier.
+
+Resources
+
+Azure Bastion FAQ
+
+Last updated on 04/27/2026

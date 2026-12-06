@@ -1,0 +1,123 @@
+Common errors within the Azure
+Serial Console
+
+Applies to: ✔️ Linux VMs ✔️ Windows VMs
+
+Summary
+
+This article lists common error messages that you might see within the Azure Serial Console, and
+provides steps to mitigate the errors.
+
+Note
+
+The service URL of the Serial Console is changed from *.console.azure.com to
+*.serialconsole.azure.com .
+
+If you receive a "Web socket is closed or couldn't be opened" error message, add
+*.serialconsole.azure.com to your firewall allow list.
+
+Common errors
+
+Error                                  Mitigation
+
+"Azure Serial Console requires boot      Make sure that the virtual machine (VM) or VM scale set has
+diagnostics to be enabled. Click here to    boot diagnostics enabled. If you use the Serial Console on a VM
+configure boot diagnostics for your         scale set instance, make sure that your instance has the latest
+virtual machine."                        model.
+
+"Azure Serial Console requires a virtual    The VM Scale Sets instance must be in a started state to access
+machine to be running. Use the Start      the Serial Console (your VM must not be stopped or deallocated).
+button to start your virtual machine."    Make sure that your VM or VM Scale Sets instance is running,
+and then try again.
+
+"Azure Serial Console is not enabled for    The Azure Serial Console can be disabled at a subscription level. If
+this subscription, contact your             you're a subscription administrator, you can enable and disable
+subscription administrator to enable."     the Azure Serial Console. If you aren't a subscription
+
+Error                                  Mitigation
+
+administrator, contact your subscription administrator for the
+next steps.
+
+A "Forbidden" response was                There's a known issue where Azure Serial Console might fail to
+encountered when accessing this VM's    connect when a custom boot diagnostics storage account has
+boot diagnostic storage account.             firewall restrictions when using the az serial-console command. To
+avoid connectivity issues, use Serial Console in the Azure Portal.
+
+You don't have the required permissions    Serial console access requires that you have contributor level
+to use this VM with the serial console.     access on your VM or VM scale set. For more information, see the
+Ensure you have at least Virtual Machine  Azure Serial Console overview page.
+Contributor role permissions.
+
+The storage account '' used for boot      Double check that you didn't delete the boot diagnostics storage
+diagnostics on this VM couldn't be        account for your VM or VM scale set.
+found. Verify that boot diagnostics is
+enabled for this VM, this storage
+account hasn't been deleted, and you
+have access to this storage account.
+
+The serial console connection to the VM    This error can occur if your boot diagnostics URI is incorrect. For
+encountered an error: 'Bad Request'       example, "http://" instead of "https://" is used. To fix the URI, run
+(400)                                   the following command: az vm boot-diagnostics enable --
+
+name vmName --resource-group rgName --storage
+https://<storageAccountUri>.blob.core.windows.net/ .
+
+You don't have the required permissions    Serial console access requires contributor level access on the boot
+to write to the boot diagnostics storage    diagnostics storage account. For more information, see the Azure
+account for this VM. Ensure you have at    Serial Console overview page.
+least VM Contributor permissions
+
+Unable to determine the resource group    Serial console access requires contributor level access on the boot
+for the boot diagnostics storage account   diagnostics storage account. For more information, see the Azure
+<STORAGEACCOUNTNAME>. Verify        Serial Console overview page.
+that boot diagnostics is enabled for this
+VM and you have access to this storage
+account.
+
+Provisioning for this VM isn't done.       Your VM or VM scale set might still be provisioning. Wait for
+Please ensure the VM is fully deployed    some time, and then try again.
+and retry the serial console connection.
+
+Error                                  Mitigation
+
+Web socket is closed or couldn't be       You might have to add firewall access to
+opened.                               *.serialconsole.azure.com . A more detailed but longer
+approach is to allow firewall access to the Microsoft Azure
+Datacenter IP ranges     . These ranges change regularly.
+
+Serial console doesn't work with a          This issue affects hierarchical namespaces. Make sure that your
+storage account using Azure Data Lake   VM boot diagnostics storage account isn't created by using Azure
+Storage Gen2 with hierarchical           Data Lake Storage Gen2. This option can be set only during
+namespaces.                             storage account creation. To mitigate this issue, you might have
+to create a separate boot diagnostics storage account without
+having Azure Data Lake Storage Gen2 enabled.
+
+The serial console connection to the VM    This issue might occur if the subscription in which a user creates
+encountered an error:                        their Cloud Shell storage account is disabled. To mitigate this
+'Forbidden'(SubscriptionNotEnabled) -      issue, open the Cloud Shell and perform the necessary steps to
+Subscription name undefined, id           reprovision a backing storage account for the Cloud Shell in the
+<subscription id> is in non-Enabled        current subscription.
+state undefined
+
+Azure Serial Console requests result in      In rare circumstances, a communication failure might prevent the
+the error "Sorry, the serial console was     Azure node from correctly applying a boot diagnostics
+unable to connect to the VM because      configuration. To resolve this issue, try to reapply the VM state in
+the service didn't respond in a timely      the Azure portal.
+manner."
+
+The serial console successfully connects     Serial Console and logs might not be available after you run a live
+to the VM, but no output is displayed,     migration for Generation 2 VMs by having Trusted Launch and
+and user input is unresponsive.           Secure Boot enabled. To resolve this issue, run a guest OS restart.
+
+The serial console shows the error          This message indicates that another user might have Serial
+message: Another connection is          Console open in the VM. If this situation isn't true, try to restore
+currently in progress to this VM. Please   Azure Serial Console access by disabling and re-enabling boot
+wait and retry the request.                 diagnostics.
+
+Next steps
+
+Learn more about the Azure Serial Console for Linux VMs
+Learn more about the Azure Serial Console for Windows VMs
+
+Last updated on 01/15/2026
