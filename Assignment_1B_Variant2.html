@@ -7823,7 +7823,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=85467cea">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=78453c75">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7941,7 +7941,7 @@ a.anchor-link {
 </tr>
 </tbody>
 </table>
-<h2 id="Team-contributions">Team contributions<a class="anchor-link" href="#Team-contributions">¶</a></h2><p>The work was split equally: each member owned one stage of the pipeline (25% each). Members 1, 2 and 4 developed and tested their code on a small model; Member 3 ran all GPU workloads.</p>
+<h2 id="Team-contributions">Team contributions<a class="anchor-link" href="#Team-contributions">¶</a></h2><p>The work was split equally: each member owned one stage of the pipeline (25% each). Members 1, 2 and 4 developed and tested their code on a small model, and Member 3 ran all GPU workloads.</p>
 <table>
 <thead>
 <tr>
@@ -7987,13 +7987,13 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=26991c56">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ca079fad">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Prompts,-hyperparameters-and-benchmark-settings">Prompts, hyperparameters and benchmark settings<a class="anchor-link" href="#Prompts,-hyperparameters-and-benchmark-settings">¶</a></h1><h3 id="Prompts">Prompts<a class="anchor-link" href="#Prompts">¶</a></h3><p>Prompts 1 to 3 are the fixed domain prompts (A2, B3, C1, C2); C3 uses all 10. No system prompt is used: every prompt goes through the Qwen3 chat template with <code>enable_thinking=False</code>.</p>
+<h1 id="Prompts,-hyperparameters-and-benchmark-settings">Prompts, hyperparameters and benchmark settings<a class="anchor-link" href="#Prompts,-hyperparameters-and-benchmark-settings">¶</a></h1><h3 id="Prompts">Prompts<a class="anchor-link" href="#Prompts">¶</a></h3><p>Prompts 1 to 3 are the fixed domain prompts (A2, B3, C1, C2), and C3 uses all 10. No system prompt is used: every prompt goes through the Qwen3 chat template with <code>enable_thinking=False</code>.</p>
 <table>
 <thead>
 <tr>
@@ -8121,27 +8121,27 @@ a.anchor-link {
 </tr>
 <tr>
 <td>C1</td>
-<td><code>max_new_tokens=150</code>. Greedy; beam search <code>num_beams=4</code>, <code>early_stopping=True</code>; Top-K <code>top_k=50</code> (T = 1.0, top_p = 1.0); Top-P <code>top_p=0.9</code> (top_k = 0, T = 1.0); temperature 0.3, 0.7, 1.2 (top_k = 0, top_p = 1.0). All options are set explicitly because Qwen3's default generation config samples. Seed 44 before each sampled run</td>
+<td><code>max_new_tokens=150</code>. Greedy, beam search (<code>num_beams=4</code>, <code>early_stopping=True</code>), Top-K (<code>top_k=50</code>, T = 1.0, top_p = 1.0), Top-P (<code>top_p=0.9</code>, top_k = 0, T = 1.0) and temperature 0.3, 0.7, 1.2 (top_k = 0, top_p = 1.0). All options are set explicitly because Qwen3's default generation config samples. Seed 44 before each sampled run</td>
 </tr>
 <tr>
 <td>C2</td>
-<td>Draft <code>Qwen/Qwen3-0.6B</code> (bf16), greedy; draft lengths 20 (default), 3 and 5 (<code>num_assistant_tokens</code>, constant schedule); prompt lookup with 10 tokens</td>
+<td>Draft <code>Qwen/Qwen3-0.6B</code> (bf16), greedy, with draft lengths 20 (default), 3 and 5 (<code>num_assistant_tokens</code>, constant schedule). Prompt lookup with 10 tokens</td>
 </tr>
 <tr>
 <td>C3</td>
-<td>Greedy, 10 prompts, <code>max_new_tokens=150</code>; bf16; <code>BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)</code>; 4-bit + speculative with draft length 3; repeated 3 times for the median</td>
+<td>Greedy, 10 prompts, <code>max_new_tokens=150</code>. Configurations: bf16, 4-bit with <code>BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)</code>, and 4-bit + speculative with draft length 3. Repeated 3 times for the median</td>
 </tr>
 <tr>
 <td>Timing</td>
-<td>Wall-clock time of <code>generate()</code> with <code>torch.cuda.synchronize()</code>, after a warm-up; peak VRAM from <code>torch.cuda.max_memory_allocated()</code> after a reset once the models are loaded</td>
+<td>Wall-clock time of <code>generate()</code> with <code>torch.cuda.synchronize()</code>, after a warm-up. Peak VRAM from <code>torch.cuda.max_memory_allocated()</code> after a reset once the models are loaded</td>
 </tr>
 <tr>
 <td>Units</td>
-<td>Part C reports GiB (1024³ bytes), A2 and B2 report GB (10⁹ bytes); 1 GiB = 1.074 GB</td>
+<td>Part C reports GiB (1024³ bytes), A2 and B2 report GB (10⁹ bytes), where 1 GiB = 1.074 GB</td>
 </tr>
 <tr>
 <td>Cost</td>
-<td>(1,000,000 / tok/s) / 3600 × hourly rate (₹3.50 T4, ₹12.00 A100); speeds measured on the RTX 4070 Laptop GPU</td>
+<td>(1,000,000 / tok/s) / 3600 × hourly rate (₹3.50 T4, ₹12.00 A100), with speeds measured on the RTX 4070 Laptop GPU</td>
 </tr>
 </tbody>
 </table>
@@ -8149,7 +8149,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8794fa49">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=872339fd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8160,7 +8160,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e92295e4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6047f3a9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8170,7 +8170,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=f5bc3a35">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=7bc1afa5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8220,24 +8220,24 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=86f47dc5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=50fbc6c3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="Extraction-and-cleaning-pipeline">Extraction and cleaning pipeline<a class="anchor-link" href="#Extraction-and-cleaning-pipeline">¶</a></h3><ol>
-<li><strong>Text extraction:</strong> PyMuPDF, page by page in reading order; one UTF-8 <code>.txt</code> file per source document.</li>
+<li><strong>Text extraction:</strong> PyMuPDF, page by page in reading order, with one UTF-8 <code>.txt</code> file per source document.</li>
 <li><strong>Print-footer removal:</strong> strips the Microsoft Learn URL and page counter added by the browser print dialog (final line only, and only when both are present).</li>
 <li><strong>Artefact cleanup:</strong> rejoins words split by the PDF line-wrap hyphen (U+2010, for example <code>&lt;MyManagedClus‐ter&gt;</code>), removes callout glyphs (<code>７Note</code>), the "Was this article helpful?" block and "Expand table" button text, and normalises whitespace.</li>
 <li><strong>Length filter:</strong> drops pages under 200 characters (empty prints, navigation fragments) and documents under 1,000 characters, which are too short to ground several instruction pairs.</li>
 <li><strong>Deduplication:</strong> exact matches by SHA-256 of case-folded, whitespace-normalised page text, then near-duplicates by 128-permutation MinHash on 5-word shingles (Jaccard ≥ 0.8). The first page in filename order is kept.</li>
-<li><strong>Language filter:</strong> seeded <code>langdetect</code> on each document; only English is kept.</li>
+<li><strong>Language filter:</strong> seeded <code>langdetect</code> on each document, keeping only English.</li>
 </ol>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=2f3f6d99">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=a630647e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8386,17 +8386,17 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b98f8ba3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=435b7a4e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Corpus-statistics">Corpus statistics<a class="anchor-link" href="#Corpus-statistics">¶</a></h3><p>Counts after every stage; the inferences below explain the largest reduction.</p>
+<h3 id="Corpus-statistics">Corpus statistics<a class="anchor-link" href="#Corpus-statistics">¶</a></h3><p>Counts after every stage. The inferences below explain the largest reduction.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=46fccd91">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=69e9f83b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8529,14 +8529,14 @@ Deduplication removed the most pages (123): pages matched earlier pages.
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e13a082d">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f6830c6a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="A1-inferences">A1 inferences<a class="anchor-link" href="#A1-inferences">¶</a></h3><p><strong>Coverage.</strong> The corpus covers every Tier-1 article in the Microsoft Learn troubleshooting tables of contents for the three topics: VM (Windows and Linux: connectivity, disks, extensions, VM agent, start and stop, restarts, health, Serial Console), Networking (Virtual Network, Bastion, DNS, NAT Gateway, Private Link, Load Balancer) and AKS (connectivity, node and node-pool availability). Of the 868 articles in these tables of contents, 618 are out of scope (VM migration, Windows Update and activation, performance tuning, AKS add-ons, error-code catalogues). Before cleaning, 20 downloads were set aside: 15 "404 Page not found" pages and 5 repeats of articles already collected. Result: 254 PDFs (145 VM, 66 networking, 43 AKS).</p>
-<p><strong>Largest reduction: deduplication</strong> (123 pages, 27 documents). The Windows and Linux VM sections share about 30 articles (for example "FAQs for Azure Disks" and "VM stuck in a failed state"), which were saved as identical <code>vm_</code> and <code>vm_win_</code> PDFs. SHA-256 removes these exact copies; MinHash covers reprints that differ slightly.</p>
+<p><strong>Largest reduction: deduplication</strong> (123 pages, 27 documents). The Windows and Linux VM sections share about 30 articles (for example "FAQs for Azure Disks" and "VM stuck in a failed state"), which were saved as identical <code>vm_</code> and <code>vm_win_</code> PDFs. SHA-256 removes these exact copies, and MinHash covers reprints that differ slightly.</p>
 <table>
 <thead>
 <tr>
@@ -8551,7 +8551,7 @@ Deduplication removed the most pages (123): pages matched earlier pages.
 </tr>
 <tr>
 <td>Artefact cleanup</td>
-<td>294,909 characters removed (11%), the largest change in text volume; 53 broken commands rejoined</td>
+<td>294,909 characters removed (11%), the largest change in text volume, and 53 broken commands rejoined</td>
 </tr>
 <tr>
 <td>Length filter</td>
@@ -8567,7 +8567,7 @@ Deduplication removed the most pages (123): pages matched earlier pages.
 </tr>
 </tbody>
 </table>
-<p><strong>Final corpus:</strong> 218 files, 1,609 pages, 2,251,315 characters (counted per page; the saved files add about 3,000 characters of page breaks, so the per-topic counts sum to 2,254,312).</p>
+<p><strong>Final corpus:</strong> 218 files, 1,609 pages, 2,251,315 characters (counted per page). The saved files add about 3,000 characters of page breaks, so the per-topic counts sum to 2,254,312.</p>
 <table>
 <thead>
 <tr>
@@ -8605,7 +8605,7 @@ Deduplication removed the most pages (123): pages matched earlier pages.
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=31a3a1d0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d4600226">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8624,12 +8624,12 @@ Deduplication removed the most pages (123): pages matched earlier pages.
 <tr>
 <td>Model</td>
 <td><code>Qwen/Qwen3-1.7B</code></td>
-<td>Fits 8 GB VRAM in bf16 together with the 0.6B draft model used in C2; same tokenizer</td>
+<td>Fits 8 GB VRAM in bf16 together with the 0.6B draft model used in C2, which shares its tokenizer</td>
 </tr>
 <tr>
 <td>Precision</td>
 <td>bfloat16</td>
-<td>Required by the spec; native on the RTX 4070 (Ada, sm_89)</td>
+<td>Required by the spec and native on the RTX 4070 (Ada, sm_89)</td>
 </tr>
 <tr>
 <td>System prompt</td>
@@ -8651,7 +8651,7 @@ Deduplication removed the most pages (123): pages matched earlier pages.
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8affb209">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c5ca4a20">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8706,7 +8706,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=13ab1c33">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=26ad1721">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8716,7 +8716,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ee035245">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1617b806">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8768,7 +8768,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=612a0f03">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=90e90e5f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8778,7 +8778,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1f3144dd">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=eac7f86b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8895,7 +8895,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9643bcf6">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c346307c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8905,7 +8905,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c97ee1d9">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b50e0a9e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8974,7 +8974,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d2dbb09d">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f7ddd165">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8984,7 +8984,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6ee3db0a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=240299e5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9080,7 +9080,7 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a3b5ee0d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9fe98185">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9198,7 +9198,7 @@ netsh interface ipv
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5b4fef74">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=eb481b03">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9206,7 +9206,7 @@ netsh interface ipv
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="A2-inferences">A2 inferences<a class="anchor-link" href="#A2-inferences">¶</a></h3><p><strong>Architecture</strong></p>
 <ul>
-<li>1,720,574,976 parameters, 28 decoder layers, hidden size 2048, vocabulary 151,936 embedding rows (151,669 tokenizer tokens; the extra rows are padding for GPU-friendly matrix shapes).</li>
+<li>1,720,574,976 parameters, 28 decoder layers, hidden size 2048, vocabulary 151,936 embedding rows (151,669 tokenizer tokens, with the extra rows as padding for GPU-friendly matrix shapes).</li>
 <li>Tied input and output embeddings: the 151,936 × 2048 matrix (about 311M parameters, 18% of the model) is stored once.</li>
 <li>Grouped-query attention (16 query heads, 8 KV heads) halves the KV cache.</li>
 </ul>
@@ -9220,7 +9220,7 @@ netsh interface ipv
 <ul>
 <li><strong>Format:</strong> all three answers hit the 300-token limit mid-step, after restating the question with emojis, multi-level headings, bold text and horizontal rules. A Tier-1 assistant needs 3 to 6 short numbered steps.</li>
 <li><strong>RDP (prompt 1):</strong> spends the budget on generic checks (VM state, public IP) and, within 300 tokens, does not reach the documented causes of the internal error: another process on port 3389 (<code>Netstat -anob</code>), an expired RDP self-signed certificate, disabled TLS, and Serial Console access.</li>
-<li><strong>VNet peering (prompt 2):</strong> claims peering can be set up in the "wrong direction"; in fact peering must exist on both VNets with the status Connected. It invents a "Peer Subnet" setting and is cut off before NSGs, user-defined routes, effective routes and IP flow verify.</li>
+<li><strong>VNet peering (prompt 2):</strong> claims peering can be set up in the "wrong direction", whereas peering must exist on both VNets with the status Connected. It invents a "Peer Subnet" setting and is cut off before NSGs, user-defined routes, effective routes and IP flow verify.</li>
 <li><strong>ImagePullBackOff (prompt 3), hallucination risk:</strong> recommends a service principal with the Contributor role (Microsoft documents the AcrPull role or <code>az aks update --attach-acr</code>), creates the secret with <code>kubectl create secret generic</code> (registry credentials need the <code>docker-registry</code> type), adds it to the kubeconfig (no effect on image pulls) and uses the retired name "Azure Active Directory". It does not mention <code>az aks check-acr</code>, the documented first diagnostic.</li>
 <li><strong>Strength:</strong> it identifies the right broad areas (NSG and port 3389, peering configuration, registry authentication) and orders checks from simple to complex.</li>
 </ul>
@@ -9230,7 +9230,7 @@ netsh interface ipv
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8f4e67a4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4d1f0876">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9241,7 +9241,7 @@ netsh interface ipv
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d36b65e7">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=03252b45">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9254,11 +9254,11 @@ netsh interface ipv
 <li><strong>Second pilot:</strong> paragraph-based excerpts (up to 6,000 characters), a stricter prompt (3 to 6 complete plain-text steps, conditions kept with their steps, no cross-references, self-contained questions) and automatic checks (step format, dangling colons, cross-references, every command, flag and cmdlet present in the excerpt, no paraphrase of the 3 fixed evaluation prompts). All 7 pairs that passed were usable.</li>
 <li><strong>Final pipeline:</strong> accepts flags wrapped at a hyphen in the PDF (<code>--vnet-</code> / <code>name</code>), rejects references to the answer's own steps ("rerun Step 1"), samples a balanced, seeded set of excerpts per topic, accepts 2 to 6 steps (the pilot showed many correct two-step fixes), adds a top-up run on unused excerpts, and splits by source article.</li>
 </ul>
-<p><strong>Run modes:</strong> <code>pilot</code>, <code>full</code> and <code>topup</code> call Ollama; <code>finalize</code> exports the dataset. The outputs below are from the <code>finalize</code> run; the generation itself ran earlier in <code>full</code> and <code>topup</code> mode and is summarised in the generation inferences.</p>
+<p><strong>Run modes:</strong> <code>pilot</code>, <code>full</code> and <code>topup</code> call Ollama, and <code>finalize</code> exports the dataset. The outputs below are from the <code>finalize</code> run. The generation itself ran earlier in <code>full</code> and <code>topup</code> mode and is summarised in the generation inferences.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=36dc785d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=fd4d41e7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9326,7 +9326,7 @@ netsh interface ipv
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d2f94398">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=efb39116">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9336,7 +9336,7 @@ netsh interface ipv
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=40fb2bc4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7679f97f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9412,17 +9412,17 @@ aks: 97 chunks | Target: 95 pairs
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d5644f7d">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=335abfc6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Prompt-template,-automatic-checks-and-Ollama-generation">Prompt template, automatic checks and Ollama generation<a class="anchor-link" href="#Prompt-template,-automatic-checks-and-Ollama-generation">¶</a></h4><p>The template asks for customer questions and 3 to 6 plain-text steps supported only by the excerpt. Each excerpt is asked for up to 6 pairs (<code>PILOT_PAIRS</code>; <code>MAX_PAIRS_PER_CHUNK</code> is unused), about 40% more candidates than the target, to allow for rejections.</p>
+<h4 id="Prompt-template,-automatic-checks-and-Ollama-generation">Prompt template, automatic checks and Ollama generation<a class="anchor-link" href="#Prompt-template,-automatic-checks-and-Ollama-generation">¶</a></h4><p>The template asks for customer questions and 3 to 6 plain-text steps supported only by the excerpt. Each excerpt is asked for up to 6 pairs (<code>PILOT_PAIRS</code>, while <code>MAX_PAIRS_PER_CHUNK</code> is unused), about 40% more candidates than the target, to allow for rejections.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f2d5997a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ef2a44d9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9668,7 +9668,7 @@ END SOURCE
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9729e938">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=90d3826f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9777,7 +9777,7 @@ END SOURCE
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=992226a4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cf6b92b5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9862,15 +9862,15 @@ END SOURCE
 </table>
 <ul>
 <li><strong>Format compliance, not grounding, is the generator's main weakness.</strong> 70% of rejections broke the length rule: a single-fact answer, or a whole procedure copied. The prompt asks for 3 to 6 steps, but a 26B model does not follow this reliably, so programmatic validation is required.</li>
-<li><strong>Cross-references leak from the source.</strong> The model copies the article's own references ("see Step 3") despite an explicit rule; such pairs would teach the fine-tuned model to cite steps that do not exist.</li>
+<li><strong>Cross-references leak from the source.</strong> The model copies the article's own references ("see Step 3") despite an explicit rule, and such pairs would teach the fine-tuned model to cite steps that do not exist.</li>
 <li><strong>Grounding failures are mostly corrupted copies.</strong> Most of the 16 "not in source" rejections are garbled real commands (<code>--resource-lagroup</code>, <code>--boot-diagnments-storage</code>). The exact-token check fires rarely but blocks the most harmful errors.</li>
-<li><strong>False positives are acceptable.</strong> Hyphenated words such as <code>-running</code> are read as flags; this costs a few candidates but never lets a bad pair through, so the check stays strict.</li>
+<li><strong>False positives are acceptable.</strong> Hyphenated words such as <code>-running</code> are read as flags. This costs a few candidates but never lets a bad pair through, so the check stays strict.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2c3d1bf2">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=baa6c489">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9881,7 +9881,7 @@ END SOURCE
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d0a7447f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=78c1b87a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9889,12 +9889,12 @@ END SOURCE
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Each candidate was reviewed against its source excerpt, retrieved by its ID:</p>
 <p><code>next(c["text"] for c in chunks if c["id"] == "&lt;chunk_id&gt;")</code></p>
-<p>A candidate was approved only when every step was supported by the excerpt. AKS and Azure CLI commands were checked for exact arguments and prerequisites; incomplete or repeated answers and close paraphrases of the fixed evaluation prompts were rejected.</p>
+<p>A candidate was approved only when every step was supported by the excerpt. AKS and Azure CLI commands were checked for exact arguments and prerequisites. Incomplete or repeated answers and close paraphrases of the fixed evaluation prompts were rejected.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=89a57c8f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c3bd88a3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9904,7 +9904,7 @@ END SOURCE
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=425bc306">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0614118b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10041,7 +10041,7 @@ Five reviewed samples:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0a91462b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8a17871a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10108,7 +10108,7 @@ Five reviewed samples:
 </tr>
 <tr>
 <td>Split (seed 44, by article within each topic)</td>
-<td>Train 302, Eval 76 (20.1%); eval: VM 31, Networking 26, AKS 19; 32 eval-only articles, none in both sets</td>
+<td>Train 302, Eval 76 (20.1%). Eval: VM 31, Networking 26, AKS 19. 32 eval-only articles, none in both sets</td>
 </tr>
 <tr>
 <td>Coverage</td>
@@ -10132,13 +10132,13 @@ Five reviewed samples:
 </tr>
 </tbody>
 </table>
-<p>Only the mean is printed above; the other statistics come from the same token counts.</p>
+<p>Only the mean is printed above. The other statistics come from the same token counts.</p>
 <p><strong>Dataset size justification</strong></p>
 <ul>
 <li><strong>Compute:</strong> 302 pairs × about 128 tokens is about 39K tokens per epoch, or 19 optimizer steps at an effective batch of 16. B2 trains 8 epochs (152 steps).</li>
 <li><strong>Task:</strong> Adapter B (3.2M trainable parameters) mainly learns a response style and domain phrasing, for which a few hundred curated examples is the usual scale (LIMA aligned a 65B model with 1,000 curated pairs).</li>
 <li><strong>Memory:</strong> the longest pair (676 tokens plus the chat template) is below <code>max_length=1024</code>, so nothing is truncated, and a 4-bit 1.7B model with activation checkpointing stays well inside 8 GB.</li>
-<li><strong>Review effort:</strong> quality control, not generation, is the bottleneck; half of all generated pairs had to be discarded.</li>
+<li><strong>Review effort:</strong> quality control, not generation, is the bottleneck, since half of all generated pairs had to be discarded.</li>
 </ul>
 <p><strong>Article-level split.</strong> A random 80/20 split put 58 of the 76 eval pairs next to a training pair from the same excerpt, which inflates eval loss and ROUGE. Assigning whole articles to the eval set, per topic, keeps the 302/76 sizes and the topic balance with no shared article, so B3 measures generalisation to unseen articles within the domain.</p>
 <p><strong>Limitations</strong></p>
@@ -10151,7 +10151,7 @@ Five reviewed samples:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c9405939">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9e8f040f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10179,7 +10179,7 @@ Five reviewed samples:
 <tr>
 <td>Trainer</td>
 <td>TRL <code>SFTTrainer</code></td>
-<td>Built on <code>transformers.Trainer</code>; adds prompt/completion handling and completion-only loss. Quantization and LoRA use transformers, peft and bitsandbytes, as the spec requires</td>
+<td>Built on <code>transformers.Trainer</code> and adds prompt/completion handling and completion-only loss. Quantization and LoRA use transformers, peft and bitsandbytes, as the spec requires</td>
 </tr>
 <tr>
 <td>Data</td>
@@ -10203,12 +10203,12 @@ Five reviewed samples:
 </tr>
 </tbody>
 </table>
-<p><strong>Training iterations.</strong> The first run (3 epochs, lr 2e-4) learned the format but wrote generic, repeating steps; its loss was still high when the learning rate had decayed to zero, which points to undertraining. The second run trained 8 epochs and saved an adapter per epoch, but 25% of its eval answers still looped to the token limit. A learning-rate sweep (5e-4 and 1e-3 at batch 16, 5e-4 at batch 4), scored on all 76 eval pairs, selected lr 5e-4 at batch 16. All adapters beat the base model on ROUGE-L (0.197 to 0.207 vs 0.141, Wilcoxon p &lt; 0.001) and did not differ from each other (p ≥ 0.35), but 5e-4 had the fewest repeated lines (0.25 per answer vs 2.33) and overfit less than 1e-3 (final eval loss 2.10 vs 2.49). The run below uses that configuration.</p>
-<p>A dry-run mode (5 steps on 3 sample pairs when the B1 split is missing) only tests the pipeline; this run used the real split.</p>
+<p><strong>Training iterations.</strong> The first run (3 epochs, lr 2e-4) learned the format but wrote generic, repeating steps. Its loss was still high when the learning rate had decayed to zero, which points to undertraining. The second run trained 8 epochs and saved an adapter per epoch, but 25% of its eval answers still looped to the token limit. A learning-rate sweep (5e-4 and 1e-3 at batch 16, 5e-4 at batch 4), scored on all 76 eval pairs, selected lr 5e-4 at batch 16. All adapters beat the base model on ROUGE-L (0.197 to 0.207 vs 0.141, Wilcoxon p &lt; 0.001) and did not differ from each other (p ≥ 0.35), but 5e-4 had the fewest repeated lines (0.25 per answer vs 2.33) and overfit less than 1e-3 (final eval loss 2.10 vs 2.49). The run below uses that configuration.</p>
+<p>A dry-run mode (5 steps on 3 sample pairs when the B1 split is missing) only tests the pipeline. This run used the real split.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=94a855b4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=514e6a60">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10291,7 +10291,7 @@ Five reviewed samples:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=850b472f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f52fe18f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10301,7 +10301,7 @@ Five reviewed samples:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9d2f62ac">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1a7cb03b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10395,7 +10395,7 @@ Five reviewed samples:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bdcf3e06">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=155080f2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10405,7 +10405,7 @@ Five reviewed samples:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=18a7c125">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f215947f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10475,7 +10475,7 @@ Tokens per example: mean 139 | max 688 | limit 1024
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=aa3d2ae4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=516c4233">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10485,7 +10485,7 @@ Tokens per example: mean 139 | max 688 | limit 1024
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a125399f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bef82b1d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10545,7 +10545,7 @@ VRAM after load: 2.05 GB
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8523c5f1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a55bd473">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10555,7 +10555,7 @@ VRAM after load: 2.05 GB
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=40d73afd">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3aceab0a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10689,7 +10689,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0a0b7923">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7962868b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10933,7 +10933,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=58519c7c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d20e0d5d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11072,13 +11072,13 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d61890ab">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2cb0b299">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="B2-inferences">B2 inferences<a class="anchor-link" href="#B2-inferences">¶</a></h4><p><strong>Run summary.</strong> 302 pairs, 8 epochs, 152 optimizer steps, lr 5e-4 with cosine decay and 10 warm-up steps. Training took 7.4 min at 5.72 GB peak VRAM; the 4-bit base needs only 2.05 GB after loading, and activations and optimizer state take the rest. Adapter B trains 3,211,264 parameters, 0.19% of the 1.72B.</p>
+<h4 id="B2-inferences">B2 inferences<a class="anchor-link" href="#B2-inferences">¶</a></h4><p><strong>Run summary.</strong> 302 pairs, 8 epochs, 152 optimizer steps, lr 5e-4 with cosine decay and 10 warm-up steps. Training took 7.4 min at 5.72 GB peak VRAM. The 4-bit base needs only 2.05 GB after loading, and activations and optimizer state take the rest. Adapter B trains 3,211,264 parameters, 0.19% of the 1.72B.</p>
 <table>
 <thead>
 <tr>
@@ -11118,7 +11118,7 @@ Loss on 37 of 82 tokens:
 </tr>
 </tbody>
 </table>
-<p>The "Final training loss" of 1.401 in the summary table is <code>training_loss</code>, the mean over all 152 steps; the loss at the end of training is 1.076.</p>
+<p>The "Final training loss" of 1.401 in the summary table is <code>training_loss</code>, the mean over all 152 steps, whereas the loss at the end of training is 1.076.</p>
 <table>
 <thead>
 <tr>
@@ -11160,23 +11160,23 @@ Loss on 37 of 82 tokens:
 <ul>
 <li><strong>Undertraining, not context length, caused the early loops.</strong> At 2e-4 the train loss stayed above 1.5 and greedy decoding repeated steps until the limit. The longest example is 688 tokens, well inside <code>max_length=1024</code>.</li>
 <li><strong>Overfitting after epoch 2.</strong> Eval loss is lowest at epoch 2 (1.852) and rises to 2.107 while train loss keeps falling: the adapter memorises the phrasing of the training answers.</li>
-<li><strong>Eval loss and generation quality disagree.</strong> The second run had a lower final eval loss (1.88) but looped in a quarter of its answers; the final run ends at 2.11 but stops cleanly. Eval loss measures the likelihood of the reference tokens, not whether greedy decoding terminates, so generation metrics decided the choice. B3 evaluates the epoch-2 checkpoint directly.</li>
-<li><strong>Every run reaches the same floor.</strong> Three learning rates and two batch sizes gave a best eval loss of 1.842 to 1.857. With 302 pairs the most likely cause is overfitting once the format is learned; low-rank updates on <code>q_proj</code> and <code>v_proj</code> only may add to it (Biderman et al., 2024, "LoRA Learns Less and Forgets Less"). Adapter C (r = 32 with <code>o_proj</code>) or more data would separate the two causes.</li>
-<li><strong>Selection bias is small.</strong> The same 76 eval questions chose the learning rate and are reported in B3, so the B3 scores are slightly optimistic; the learning rates differed little (ROUGE-L 0.197 to 0.207). Retraining the chosen configuration gave ROUGE-L 0.203 against 0.197 in the sweep, because 4-bit GPU training is not bit-exact.</li>
+<li><strong>Eval loss and generation quality disagree.</strong> The second run had a lower final eval loss (1.88) but looped in a quarter of its answers, while the final run ends at 2.11 but stops cleanly. Eval loss measures the likelihood of the reference tokens, not whether greedy decoding terminates, so generation metrics decided the choice. B3 evaluates the epoch-2 checkpoint directly.</li>
+<li><strong>Every run reaches the same floor.</strong> Three learning rates and two batch sizes gave a best eval loss of 1.842 to 1.857. With 302 pairs the most likely cause is overfitting once the format is learned, and low-rank updates on <code>q_proj</code> and <code>v_proj</code> only may add to it (Biderman et al., 2024, "LoRA Learns Less and Forgets Less"). Adapter C (r = 32 with <code>o_proj</code>) or more data would separate the two causes.</li>
+<li><strong>Selection bias is small.</strong> The same 76 eval questions chose the learning rate and are reported in B3, so the B3 scores are slightly optimistic, although the learning rates differed little (ROUGE-L 0.197 to 0.207). Retraining the chosen configuration gave ROUGE-L 0.203 against 0.197 in the sweep, because 4-bit GPU training is not bit-exact.</li>
 <li><strong>Memory.</strong> The 5.72 GB peak was the same in every run: it depends on sequence length and batch size, not on learning rate or epochs.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8d2cbffb">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a14ba6f1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h4 id="Justification-of-the-training-hyperparameters">Justification of the training hyperparameters<a class="anchor-link" href="#Justification-of-the-training-hyperparameters">¶</a></h4><ul>
-<li><strong>Learning rate 5e-4, cosine schedule:</strong> 2e-4 is the usual QLoRA default for 1B to 7B models, but Adapter B (0.19% of the parameters, two projections) was still undertrained at 2e-4 after 152 steps. The sweep selected 5e-4; cosine decay stabilises the final steps.</li>
+<li><strong>Learning rate 5e-4, cosine schedule:</strong> 2e-4 is the usual QLoRA default for 1B to 7B models, but Adapter B (0.19% of the parameters, two projections) was still undertrained at 2e-4 after 152 steps. The sweep selected 5e-4, and cosine decay stabilises the final steps.</li>
 <li><strong>Effective batch size 16</strong> (4 × 4 gradient accumulation): smoother gradients on a small dataset while each step fits in 8 GB.</li>
 <li><strong>8 epochs (152 steps):</strong> 3 epochs left the adapter undertrained. Per-epoch eval loss and saved checkpoints allow an earlier epoch to be chosen.</li>
 <li><strong>10 warm-up steps</strong> (about 7%): small first updates while the adapter starts from zero.</li>
@@ -11188,7 +11188,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5131fc88">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=85138f43">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11198,7 +11198,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=50ab63a7">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b85ffa0e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11272,7 +11272,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=966f206c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4e18b1b0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11364,7 +11364,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1e9f3870">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=118ffc6f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11455,7 +11455,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=29937dc1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=60a102f7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11465,7 +11465,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d9ad11d0">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=54de31bc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11612,7 +11612,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=310c3e2c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7a8c5e87">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11622,7 +11622,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=17500e78">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=39f38bc2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11722,7 +11722,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=82e28e36">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=775737ae">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11833,7 +11833,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=56966602">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=40891b97">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11843,7 +11843,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0910975a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=558ba64c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11963,17 +11963,17 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=db0393db">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1c584f03">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Epoch-2-checkpoint-on-the-76-eval-questions">Epoch-2 checkpoint on the 76 eval questions<a class="anchor-link" href="#Epoch-2-checkpoint-on-the-76-eval-questions">¶</a></h4><p>B2 kept the epoch-8 adapter although eval loss is lowest at epoch 2. The epoch-2 checkpoint answers the same 76 questions with the B3 settings; the base and epoch-8 rows are the B3.2 results.</p>
+<h4 id="Epoch-2-checkpoint-on-the-76-eval-questions">Epoch-2 checkpoint on the 76 eval questions<a class="anchor-link" href="#Epoch-2-checkpoint-on-the-76-eval-questions">¶</a></h4><p>B2 kept the epoch-8 adapter although eval loss is lowest at epoch 2. The epoch-2 checkpoint answers the same 76 questions with the B3 settings. The base and epoch-8 rows are the B3.2 results.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9c911910">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=432cf60f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12097,7 +12097,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2c6522b3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2f83f114">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12107,7 +12107,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8694cf7d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=81b5f8ff">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12260,17 +12260,17 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e22858b7">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6b9a1dd4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Command-validity">Command validity<a class="anchor-link" href="#Command-validity">¶</a></h4><p>Every <code>az</code> or <code>kubectl</code> command is split into its command path (for example <code>az network private-dns link vnet delete</code>) and its <code>--flags</code>. A path is valid if it occurs in the cleaned corpus; a flag is valid if the corpus uses it with that path (wrapped commands are joined first). The path stops at the first flag, placeholder or common English word. The reference answers are scored the same way, which measures the error of the method itself.</p>
+<h4 id="Command-validity">Command validity<a class="anchor-link" href="#Command-validity">¶</a></h4><p>Every <code>az</code> or <code>kubectl</code> command is split into its command path (for example <code>az network private-dns link vnet delete</code>) and its <code>--flags</code>. A path is valid if it occurs in the cleaned corpus, and a flag is valid if the corpus uses it with that path (wrapped commands are joined first). The path stops at the first flag, placeholder or common English word. The reference answers are scored the same way, which measures the error of the method itself.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=19f7a7ce">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=705db154">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12431,7 +12431,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d22e9a81">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=66d681dd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12449,17 +12449,17 @@ Loss on 37 of 82 tokens:
 <tbody>
 <tr>
 <td>1. RDP internal error</td>
-<td>300 tokens, cut off; headings, bold, emojis, portal walkthrough</td>
+<td>300 tokens, cut off, with headings, bold, emojis and a portal walkthrough</td>
 <td>49 tokens, 3 steps: private IP, NSG, firewall rule for RDP</td>
 </tr>
 <tr>
 <td>2. VNet peering</td>
-<td>300 tokens, cut off; generic portal checklist</td>
+<td>300 tokens, cut off, generic portal checklist</td>
 <td>103 tokens, 7 steps: peering on both VNets, NSG outbound and inbound rules, port</td>
 </tr>
 <tr>
 <td>3. ImagePullBackOff</td>
-<td>300 tokens, cut off; pull-secret procedure through the portal</td>
+<td>300 tokens, cut off, pull-secret procedure through the portal</td>
 <td>71 tokens, 4 steps, all "add the registry to the list of trusted registries"</td>
 </tr>
 </tbody>
@@ -12539,14 +12539,14 @@ Loss on 37 of 82 tokens:
 <li><strong>Over-generalised format.</strong> The warm-up prompt "Hello" received a two-step <code>curl</code> answer.</li>
 <li><strong>Residual loops.</strong> 2 of 76 answers still hit the limit, and 8 repeat at least one line.</li>
 </ul>
-<p><strong>Checkpoint choice.</strong> Epoch 2 has the lowest perplexity, but its ROUGE-L equals epoch 8 (p = 0.58) and its generations are worse: 26% reach the token limit and only 65% follow the step format. Perplexity is computed with teacher forcing and does not test whether free-running greedy decoding stops after the last step; the extra epochs taught that, at the cost of a higher eval loss. For a generation task the checkpoint should be selected on generated output, which supports keeping epoch 8.</p>
-<p><strong>Throughput.</strong> The unmerged adapter ran at 15.7 to 16.5 tok/s against 15.4 to 20.9 tok/s for the baseline, because every attention projection adds two small LoRA matmuls; <code>merge_and_unload()</code> removes this overhead. The shorter answers still arrive 2 to 6 times sooner (3 to 6 s instead of 14 to 20 s).</p>
+<p><strong>Checkpoint choice.</strong> Epoch 2 has the lowest perplexity, but its ROUGE-L equals epoch 8 (p = 0.58) and its generations are worse: 26% reach the token limit and only 65% follow the step format. Perplexity is computed with teacher forcing and does not test whether free-running greedy decoding stops after the last step. The extra epochs taught that, at the cost of a higher eval loss. For a generation task the checkpoint should be selected on generated output, which supports keeping epoch 8.</p>
+<p><strong>Throughput.</strong> The unmerged adapter ran at 15.7 to 16.5 tok/s against 15.4 to 20.9 tok/s for the baseline, because every attention projection adds two small LoRA matmuls, and <code>merge_and_unload()</code> removes this overhead. The shorter answers still arrive 2 to 6 times sooner (3 to 6 s instead of 14 to 20 s).</p>
 <p><strong>Conclusion.</strong> Adapter B learned the Tier-1 response format and the domain vocabulary, not reliable facts. Its commands must not reach customers unvalidated: a production system needs retrieval of the source article (RAG), command validation as a guardrail, and human review of generated commands.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=57c82e60">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=22b279f4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12557,7 +12557,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=838ca7c8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c2fe4645">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12581,7 +12581,7 @@ Loss on 37 of 82 tokens:
 <tr>
 <td>Draft model (C2)</td>
 <td><code>Qwen/Qwen3-0.6B</code>, same tokenizer</td>
-<td>Smaller model of the same family; both fit in 8 GB</td>
+<td>Smaller model of the same family, and both fit in 8 GB</td>
 </tr>
 <tr>
 <td>Prompt format</td>
@@ -12590,13 +12590,13 @@ Loss on 37 of 82 tokens:
 </tr>
 <tr>
 <td>Prompts</td>
-<td>C1 and C2: the 3 fixed prompts; C3: 10 domain prompts (4 VM, 3 networking, 3 AKS)</td>
+<td>C1 and C2 use the 3 fixed prompts, C3 uses 10 domain prompts (4 VM, 3 networking, 3 AKS)</td>
 <td>As the spec requires</td>
 </tr>
 <tr>
 <td>Length</td>
 <td><code>max_new_tokens=150</code></td>
-<td>Mandated for C1; kept in C2 and C3 so speeds are comparable</td>
+<td>Mandated for C1 and kept in C2 and C3 so speeds are comparable</td>
 </tr>
 <tr>
 <td>Speed</td>
@@ -12611,7 +12611,7 @@ Loss on 37 of 82 tokens:
 <tr>
 <td>Cost</td>
 <td>(1,000,000 / tok/s) / 3600 × ₹3.50 (T4 rate)</td>
-<td>Spec formula; speeds are measured on the RTX 4070 Laptop GPU, not on a T4</td>
+<td>Spec formula, with speeds measured on the RTX 4070 Laptop GPU, not on a T4</td>
 </tr>
 <tr>
 <td>Seed</td>
@@ -12620,11 +12620,11 @@ Loss on 37 of 82 tokens:
 </tr>
 </tbody>
 </table>
-<p>Run order: bf16 target, C1, C2 (draft added), C3 bf16, C3 4-bit, C3 4-bit + speculative, extension. The "Loading weights: 0%" bars in the outputs were saved before they refreshed; every load completed. The warning that <code>['temperature', 'top_p', 'top_k']</code> are not valid flags is expected: the draft's sampling settings are set to None so that it decodes greedily.</p>
+<p>Run order: bf16 target, C1, C2 (draft added), C3 bf16, C3 4-bit, C3 4-bit + speculative, extension. The "Loading weights: 0%" bars in the outputs were saved before they refreshed, and every load completed. The warning that <code>['temperature', 'top_p', 'top_k']</code> are not valid flags is expected: the draft's sampling settings are set to None so that it decodes greedily.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5a75eeb4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=818246a9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12729,7 +12729,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=3dd898ed">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=9607ffeb">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12901,7 +12901,7 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f630c784">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cb428254">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -12925,17 +12925,17 @@ Loss on 37 of 82 tokens:
 <tr>
 <td>Beam search</td>
 <td><code>num_beams=4, early_stopping=True</code></td>
-<td>Common default; higher sequence probability at 4 beams per step</td>
+<td>Common default that searches for a higher sequence probability at 4 beams per step</td>
 </tr>
 <tr>
 <td>Top-K</td>
 <td><code>top_k=50</code>, T = 1.0, no top-p</td>
-<td>Standard k; isolates the top-k filter</td>
+<td>Standard k that isolates the top-k filter</td>
 </tr>
 <tr>
 <td>Top-P</td>
 <td><code>top_p=0.9</code>, T = 1.0, no top-k</td>
-<td>Standard nucleus; isolates the top-p filter</td>
+<td>Standard nucleus that isolates the top-p filter</td>
 </tr>
 <tr>
 <td>Temperature 0.3 / 0.7 / 1.2</td>
@@ -12944,11 +12944,11 @@ Loss on 37 of 82 tokens:
 </tr>
 </tbody>
 </table>
-<p>Additional quality and diversity metrics: Distinct-2 (unique word bigrams / all bigrams; low means repetitive), repeated lines, and ROUGE-L against the greedy answer (how far sampling moves from the deterministic output).</p>
+<p>Additional quality and diversity metrics: Distinct-2 (unique word bigrams / all bigrams, where low means repetitive), repeated lines, and ROUGE-L against the greedy answer (how far sampling moves from the deterministic output).</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0315865d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=57dc5798">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13107,7 +13107,7 @@ Temp 1.2: done
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9954dd11">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6d545f19">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13237,7 +13237,7 @@ Temp 1.2: done
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ea49d01b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2376850e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13416,14 +13416,14 @@ Temp 1.2: done
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e48fa0f0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=45cb6116">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="C1-inferences">C1 inferences<a class="anchor-link" href="#C1-inferences">¶</a></h3><p><strong>Deployment choice.</strong> We would deploy <strong>greedy decoding</strong>. Tier-1 troubleshooting needs one correct, repeatable answer, and greedy is deterministic, so the same ticket always gets the same steps. Speed does not separate the strategies: all except beam ran at 19.8 to 20.3 tok/s. Sampling added factual errors. On prompt 2, Top-P and Temp 0.7 claimed both VMs must share a subscription and resource group, although peering works across both. On prompt 3, Temp 0.7 blamed the API server and Temp 0.3 the scheduler for pulling images, while greedy correctly names the node. Temp 1.2 wrote "Azure Azure Portal". Beam search repeated the subscription error and was the slowest.</p>
-<p><strong>Comparison table</strong> (tok/s, then what the 150-token answer does; ✗ contradicts Microsoft Learn or Kubernetes behaviour, ✓ a check that the Learn article lists, no mark generic but not wrong; full texts are in the tables above):</p>
+<p><strong>Comparison table</strong> (tok/s, then what the 150-token answer does). ✗ contradicts Microsoft Learn or Kubernetes behaviour, ✓ marks a check that the Learn article lists, and no mark means generic but not wrong. Full texts are in the tables above.</p>
 <table>
 <thead>
 <tr>
@@ -13460,7 +13460,7 @@ Temp 1.2: done
 </tr>
 <tr>
 <td>3. ImagePullBackOff</td>
-<td>20.2: node cannot pull; suggests a pull secret, not the documented <code>--attach-acr</code></td>
+<td>20.2: node cannot pull, suggests a pull secret, not the documented <code>--attach-acr</code></td>
 <td>19.3: node cannot reach ACR, test with <code>curl</code> ✓</td>
 <td>20.3: "no image pull policy" as the first cause ✗</td>
 <td>20.1: node network access to ACR ✓</td>
@@ -13470,19 +13470,19 @@ Temp 1.2: done
 </tr>
 </tbody>
 </table>
-<p>Greedy is the only column without a ✗; Temp 0.7 has one for every prompt.</p>
+<p>Greedy is the only column without a ✗, while Temp 0.7 has one for every prompt.</p>
 <p><strong>Observations</strong></p>
 <ul>
 <li><strong>Speed is nearly independent of the strategy.</strong> Choosing a token from 151,936 probabilities is cheap next to a forward pass through 28 layers. Beam search is only 4% slower, because at batch size 1 each step pays the same fixed per-layer overhead (kernel launches) for 1 or 4 sequences.</li>
-<li><strong>Diversity grows with randomness.</strong> ROUGE-L against greedy falls from 0.70 (Temp 0.3) to 0.55 (Temp 0.7) and 0.43 (Temp 1.2); Top-K (0.47) and Top-P (0.52) sit in between. Beam search (0.64) stays close to greedy because it is also deterministic.</li>
-<li><strong>Diversity did not help this domain.</strong> It appeared as different headings, emojis and wrong side claims, not as more useful checks. Mean Distinct-2 is at least 0.928 for every strategy (single answers 0.835 to 1.0), so no answer loops; the 0 to 5 "repeated lines" per answer are <code>---</code> separators and heading lines.</li>
-<li><strong>No strategy fixes the base model's style.</strong> All 21 answers spend their 150 tokens on an introduction, headings and portal navigation, and none reaches a concrete fix such as <code>az aks update --attach-acr</code>. Decoding only selects among the model's own continuations; the Tier-1 format needs the B2 adapter.</li>
+<li><strong>Diversity grows with randomness.</strong> ROUGE-L against greedy falls from 0.70 (Temp 0.3) to 0.55 (Temp 0.7) and 0.43 (Temp 1.2), with Top-K (0.47) and Top-P (0.52) sit in between. Beam search (0.64) stays close to greedy because it is also deterministic.</li>
+<li><strong>Diversity did not help this domain.</strong> It appeared as different headings, emojis and wrong side claims, not as more useful checks. Mean Distinct-2 is at least 0.928 for every strategy (single answers 0.835 to 1.0), so no answer loops. The 0 to 5 "repeated lines" per answer are <code>---</code> separators and heading lines.</li>
+<li><strong>No strategy fixes the base model's style.</strong> All 21 answers spend their 150 tokens on an introduction, headings and portal navigation, and none reaches a concrete fix such as <code>az aks update --attach-acr</code>. Decoding only selects among the model's own continuations, so the Tier-1 format needs the B2 adapter.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8c5fe71d">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=38b83ce9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13494,13 +13494,13 @@ Temp 1.2: done
 <li><strong>Baseline:</strong> target alone.</li>
 <li><strong>Speculative, default:</strong> <code>num_assistant_tokens=20</code>, stopping early when the draft's confidence falls below 0.4.</li>
 <li><strong>Speculative, k = 3 and k = 5:</strong> shorter fixed draft lengths, which waste less work when the draft is wrong.</li>
-<li><strong>Prompt lookup decoding:</strong> no draft model; candidate tokens are n-grams copied from the prompt (<code>prompt_lookup_num_tokens=10</code>).</li>
+<li><strong>Prompt lookup decoding:</strong> no draft model, because candidate tokens are n-grams copied from the prompt (<code>prompt_lookup_num_tokens=10</code>).</li>
 </ul>
 <p>The draft's own <code>generation_config</code> sets its draft length, and Qwen's default would make the draft sample, so it is set to greedy explicitly.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=59e2547d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=68d930b9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13691,7 +13691,7 @@ draft: 28 layers | hidden 1024 | 0.60B
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=27c3403c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1de44983">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13780,7 +13780,7 @@ draft: 28 layers | hidden 1024 | 0.60B
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4c2b62c5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3ee21919">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -13796,7 +13796,7 @@ draft: 28 layers | hidden 1024 | 0.60B
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=85149793">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7e2145b5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14013,7 +14013,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=03c16edc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02b063b3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14116,18 +14116,18 @@ tokens per target pass, plain greedy: 1.0
 <ul>
 <li><strong>Speculative decoding made generation slower.</strong> The best setting (k = 3) reached 0.69× of plain greedy, so a 150-token answer took about 11 s instead of 8 s. An earlier run of the same benchmark showed the same pattern (0.56× for the default, 0.78× for k = 3).</li>
 <li><strong>Cause: the draft is as expensive as the target.</strong> Measured alone, both generate 19.4 tok/s, so the cost ratio is c = 1.00. The draft has 28 layers like the target (only its hidden size is smaller, 1024 vs 2048), and at batch size 1 the time per token is set by the number of layers, not their width. With c = 1 the speed-up τ / (1 + k) cannot exceed 1, even at full acceptance (τ = k + 1).</li>
-<li><strong>The draft itself is good.</strong> It agrees with the target on 72% to 76% of tokens (α), and each target pass yields 2.5 to 3.0 tokens; the slowdown comes entirely from the draft's cost. The formula predicts the measurements closely (0.74 vs 0.71, 0.70 vs 0.71, 0.54 vs 0.57).</li>
+<li><strong>The draft itself is good.</strong> It agrees with the target on 72% to 76% of tokens (α), and each target pass yields 2.5 to 3.0 tokens, so the slowdown comes entirely from the draft's cost. The formula predicts the measurements closely (0.74 vs 0.71, 0.70 vs 0.71, 0.54 vs 0.57).</li>
 <li><strong>Longer drafts lose.</strong> τ grows slowly (2.47 to 2.98) while the draft steps grow faster (2.3 to 4.5). The mean draft length stays below the setting, most likely because drafting stops when the draft's confidence drops (<code>assistant_confidence_threshold</code>) or near the token limit.</li>
 <li><strong>Prompt lookup is the only method that helps.</strong> It has no draft cost (k = 0), so every accepted token is a gain: 1.15 tokens per pass, 1.15× predicted, 1.18× measured. The benchmark run above gave 0.97× and an earlier run 1.12×, so the real gain is small (about 15%) and limited to answers that restate the question.</li>
-<li><strong>Memory.</strong> Target and draft together peak at 4.76 GiB, well inside 8 GB; this peak includes loading the draft, so it is an upper bound.</li>
-<li><strong>Quality: no output is identical to greedy, but the difference is numerical.</strong> Plain greedy is reproducible (C1 and C2 greedy outputs match exactly). The speculative answers follow greedy for the first 50 to 490 characters, then diverge at a near-tie ("Check" vs "Verify"; bold vs plain "peered virtual network"; "Image Pull Secret" vs "Image Pull Policy"). Prompt lookup diverges the same way without a draft model, so the cause is the multi-token verification pass: it uses different bf16 kernels than single-token decoding, the logits differ in the last bits, and a near-tie can flip. Style and advice stay the same; bit-exact answers would need fp32 verification or a fixed batch shape.</li>
+<li><strong>Memory.</strong> Target and draft together peak at 4.76 GiB, well inside 8 GB. This peak includes loading the draft, so it is an upper bound.</li>
+<li><strong>Quality: no output is identical to greedy, but the difference is numerical.</strong> Plain greedy is reproducible (C1 and C2 greedy outputs match exactly). The speculative answers follow greedy for the first 50 to 490 characters, then diverge at a near-tie ("Check" vs "Verify", bold vs plain "peered virtual network", "Image Pull Secret" vs "Image Pull Policy"). Prompt lookup diverges the same way without a draft model, so the cause is the multi-token verification pass: it uses different bf16 kernels than single-token decoding, the logits differ in the last bits, and a near-tie can flip. Style and advice stay the same, and bit-exact answers would need fp32 verification or a fixed batch shape.</li>
 </ul>
 <p><strong>Conclusion.</strong> Speculative decoding with Qwen3-0.6B is not worth deploying for Qwen3-1.7B on this GPU. A draft with c ≈ 0.1, such as a 2 to 4 layer draft head (EAGLE, Medusa), would give about 2.5 / 1.23 ≈ 2× speed-up at the measured τ = 2.5 and k = 2.3.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=32c144bc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ed92c708">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14164,7 +14164,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=76f25d30">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9c65bf0e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14228,7 +14228,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=29035608">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7d6f5d60">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14299,7 +14299,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a1432c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=346891e6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14444,7 +14444,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0249e8c4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f1c5716f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14495,17 +14495,17 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d617537c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8a5f85af">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Repeated-timings,-prefill-and-decode,-memory">Repeated timings, prefill and decode, memory<a class="anchor-link" href="#Repeated-timings,-prefill-and-decode,-memory">¶</a></h3><p>The run above times each configuration once. Here each configuration runs the 10 prompts 3 times after a warm-up, and the median and range are reported. Prefill is timed as the time to the first token (<code>max_new_tokens=1</code>); the decode rate is (new tokens - 1) / (time - prefill). Weights-only memory is <code>get_memory_footprint()</code>, and weights × decode rate gives the memory bandwidth actually used, compared with the GPU's 256 GB/s. Speculative decoding uses k = 3.</p>
+<h3 id="Repeated-timings,-prefill-and-decode,-memory">Repeated timings, prefill and decode, memory<a class="anchor-link" href="#Repeated-timings,-prefill-and-decode,-memory">¶</a></h3><p>The run above times each configuration once. Here each configuration runs the 10 prompts 3 times after a warm-up, and the median and range are reported. Prefill is timed as the time to the first token (<code>max_new_tokens=1</code>), and the decode rate is (new tokens - 1) / (time - prefill). Weights-only memory is <code>get_memory_footprint()</code>, and weights × decode rate gives the memory bandwidth actually used, compared with the GPU's 256 GB/s. Speculative decoding uses k = 3.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4b3ac655">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7af3e54d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14721,7 +14721,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=14833787">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ea392efb">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14765,7 +14765,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a669141c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b7792c2c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14775,7 +14775,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8ad71654">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e7a54434">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14856,7 +14856,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9feeced0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=323d336a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14899,18 +14899,18 @@ tokens per target pass, plain greedy: 1.0
 <p><strong>Recommendation.</strong> We would deploy the <strong>bf16 model without speculative decoding</strong>: it is the cheapest at ₹49.60 per 1M tokens (T4 rate), against ₹57.87 for 4-bit and ₹65.69 for 4-bit + speculative, and the fastest. At 3.24 GiB it fits easily on a 16 GB T4, so 4-bit is worth it only when memory is the constraint (about ten model replicas per T4 instead of four), at about 17% higher cost per token and with small wording changes.</p>
 <ul>
 <li><strong>VRAM: 4-bit cuts peak memory by 58%</strong> (3.24 to 1.35 GiB). Not 75%: NF4 quantizes the linear-layer weights (plus scaling constants), while embeddings, norms, KV cache and activations stay in bf16. The weights alone take 3.20, 1.24 and 2.35 GiB, so the KV cache and activations add only 0.04 to 0.14 GiB per 150-token answer. Loading the 4-bit model briefly peaks at 3.31 GiB while bitsandbytes quantizes the weights. The draft adds 1.11 GiB.</li>
-<li><strong>The single-run table above reports every peak 1.11 GiB higher</strong> (4.35, 2.47 and 3.60 GiB). The C2 draft was still referenced by <code>C2_CONFIGS</code>, so <code>del draft</code> did not free it, and its 1.11 GiB of bf16 weights were counted in every row. The differences between rows are unaffected; the repeated run measures without it.</li>
+<li><strong>The single-run table above reports every peak 1.11 GiB higher</strong> (4.35, 2.47 and 3.60 GiB). The C2 draft was still referenced by <code>C2_CONFIGS</code>, so <code>del draft</code> did not free it, and its 1.11 GiB of bf16 weights were counted in every row. The differences between rows are unaffected, and the repeated run measures without it.</li>
 <li><strong>Throughput: 4-bit is slower.</strong> 16.8 vs 19.6 tok/s (14% slower) in the repeated run, 15.4 vs 19.6 tok/s (21%) in the single run. The ranges of the 3 repeats do not overlap (bf16 19.0 to 20.0, NF4 16.8 to 17.2, NF4 + speculative 14.2 to 14.9), so the ranking is not noise, but the size of the penalty varies with the laptop's thermal state (13% to 21% across runs).</li>
 <li><strong>Decoding is overhead-bound, not bandwidth-bound.</strong> Prefill takes 56 ms (bf16) and 69 ms (NF4), under 1% of a 7.7 s answer, so the decode phase sets the cost. bf16 decoding streams its 3.20 GiB of weights at 67 GB/s, about a quarter of the GPU's 256 GB/s. NF4 reads 61% fewer bytes per token (22 GB/s) and is still slower, which would be impossible if bandwidth were the limit. At batch size 1, Hugging Face <code>generate()</code> is bound by fixed per-layer work (kernel launches and Python overhead) across 28 layers, and NF4 adds a dequantization step to every linear layer. 4-bit pays off when a model does not fit in bf16, or at larger batch sizes where decoding becomes bandwidth-bound.</li>
 <li><strong>Speculative decoding</strong> stays slower on top of 4-bit (14.8 tok/s), for the reasons found in C2.</li>
 <li><strong>Quality.</strong> No 4-bit answer is identical to bf16 (mean ROUGE-L 0.53 for both 4-bit configurations), but structure and advice stay the same: the prompt 2 example starts with the same "Verify the Peering Configuration" step in all three versions. Quantization adds small wording errors, such as "both VMs must be in the same peering network", which is not an Azure concept. The C3 answers contain too few commands (1, 2 and 5) to compare command validity between configurations.</li>
-<li><strong>Cost assumptions.</strong> The costs apply the spec formula to throughput measured on the RTX 4070 Laptop GPU, so only the ratios between configurations transfer to a T4 or an A100; an A100 would run faster, so its figures are an upper bound. The single run gave ₹49.62, ₹63.05 and ₹74.17 (computed from unrounded throughput), and an earlier run measured bf16 at 26.0 tok/s and 4-bit at 22.6 tok/s, with the same ranking in both.</li>
+<li><strong>Cost assumptions.</strong> The costs apply the spec formula to throughput measured on the RTX 4070 Laptop GPU, so only the ratios between configurations transfer to a T4 or an A100. An A100 would run faster, so its figures are an upper bound. The single run gave ₹49.62, ₹63.05 and ₹74.17 (computed from unrounded throughput), and an earlier run measured bf16 at 26.0 tok/s and 4-bit at 22.6 tok/s, with the same ranking in both.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=302edf6a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f787096e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -14920,7 +14920,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fec3e3d9">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=42a1f129">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -15061,7 +15061,7 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=65c49c70">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0c99db88">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -15105,12 +15105,12 @@ tokens per target pass, plain greedy: 1.0
 </tr>
 </tbody>
 </table>
-<p>The VRAM values here include the unused 1.11 GiB C2 draft (see C3); the differences between rows are correct.</p>
+<p>The VRAM values here include the unused 1.11 GiB C2 draft (see C3), but the differences between rows are correct.</p>
 <ul>
 <li><strong>VRAM: the adapter is almost free.</strong> Adapter B adds 3.2M parameters, about 0.01 GiB.</li>
 <li><strong>Throughput: the unmerged adapter is 19% slower per token</strong> (15.4 to 12.5 tok/s), because every <code>q_proj</code> and <code>v_proj</code> call adds two small matmuls. Merging removes this, but a LoRA cannot be merged into NF4 weights directly: it would be merged into the bf16 model, which is then quantized again.</li>
 <li><strong>Cost per answer goes down.</strong> Per 1M tokens the adapter is 23% more expensive, but it writes shorter, complete answers: 1,157 tokens for 10 answers against 1,500, and a lower latency per answer (9.25 s vs 9.73 s). Every base answer is cut off at the limit.</li>
-<li><strong>Speculative decoding is slower again</strong> (11.2 tok/s, 10% slower; 15% without the adapter) and changes the output (1,226 tokens). The acceptance rate was not measured for this pair, so the effect of the style mismatch is unknown; either way the draft makes generation slower.</li>
+<li><strong>Speculative decoding is slower again</strong> (11.2 tok/s, 10% slower, or 15% without the adapter) and changes the output (1,226 tokens). The acceptance rate was not measured for this pair, so the effect of the style mismatch is unknown. Either way, the draft makes generation slower.</li>
 <li><strong>Quality.</strong> The example answer has the B3 format (five numbered plain-text steps) but generic content, and step 3 mentions gateways and load balancers, which a peering problem does not need: the same "format, not facts" pattern as in B3.</li>
 </ul>
 <p><strong>Conclusion.</strong> The fine-tuned adapter matters more than the inference optimizations: it turns a cut-off markdown guide into a complete Tier-1 reply at slightly lower latency per answer. The best candidate is the adapter merged into the bf16 model without speculative decoding, which we did not measure.</p>
