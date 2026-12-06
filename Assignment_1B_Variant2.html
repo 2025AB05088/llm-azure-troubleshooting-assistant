@@ -7823,14 +7823,16 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ef35079c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cb039f8b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Assignment-1B-%E2%80%94-Domain-LLM-Adaptation-&amp;-Production-Optimization">Assignment 1B — Domain LLM Adaptation &amp; Production Optimization<a class="anchor-link" href="#Assignment-1B-%E2%80%94-Domain-LLM-Adaptation-&amp;-Production-Optimization">¶</a></h1><p><strong>Variant 2: Troubleshooting Assistant for Customer Support</strong> — scope: Azure Compute &amp; Connectivity Support — Virtual Machines, Networking and AKS (Tier-1 ticket deflection)</p>
-<p><strong>Team:</strong> Member 1 · Member 2 · Member 3 · Member 4</p>
+<h1 id="Assignment-1B:-Domain-LLM-Adaptation-and-Production-Optimization">Assignment 1B: Domain LLM Adaptation and Production Optimization<a class="anchor-link" href="#Assignment-1B:-Domain-LLM-Adaptation-and-Production-Optimization">¶</a></h1><p><strong>Variant 2: Troubleshooting Assistant for Customer Support.</strong> Scope: Azure Compute and Connectivity (Virtual Machines, Networking, AKS) for Tier-1 ticket deflection.</p>
+<p><strong>Team:</strong> Member 1, Member 2, Member 3, Member 4</p>
+<p><strong>Use case.</strong> The model reads a customer's Azure problem and replies with short, numbered troubleshooting steps grounded in Microsoft documentation.</p>
+<p><strong>Custom variant.</strong> Variant 2 names support.microsoft.com as the source, but it holds almost no Azure troubleshooting content. The corpus therefore uses the official Microsoft Learn troubleshooting articles for Azure VMs, networking and AKS. The variant template is submitted separately as <code>Custom_Variant_Template_Azure.pdf</code>.</p>
 <table>
 <thead>
 <tr>
@@ -7849,11 +7851,11 @@ a.anchor-link {
 </tr>
 <tr>
 <td>Adapter</td>
-<td>B — r=16, alpha=32, q_proj + v_proj</td>
+<td>B: LoRA r = 16, alpha = 32, <code>q_proj</code>, <code>v_proj</code></td>
 </tr>
 <tr>
 <td>Hardware</td>
-<td>RTX 4070 Laptop GPU, 8 GB VRAM</td>
+<td>NVIDIA RTX 4070 Laptop GPU, 8 GB VRAM</td>
 </tr>
 <tr>
 <td>Seed</td>
@@ -7861,104 +7863,91 @@ a.anchor-link {
 </tr>
 </tbody>
 </table>
-<p><strong>Submission files:</strong> this notebook · <code>Assignment_1B_Variant2.html</code> · <code>instruction_dataset.jsonl</code> · <code>domain_corpus/*.txt</code> · <code>Custom_Variant_Template_Azure.pdf</code></p>
-<p><strong>Custom enterprise variant, based on Variant 2.</strong> The variants guide lists support.microsoft.com as the Microsoft source for Variant 2; it holds almost no Azure troubleshooting articles, so the corpus uses the official Microsoft Learn troubleshooting pages for Azure VMs, networking and AKS instead. The custom-variant template, in the same format as Variants 2–6, is submitted as a separate document: <code>Custom_Variant_Template_Azure.pdf</code>.</p>
-<p><strong>Use case:</strong> Tier-1 support ticket deflection. The model reads a customer's Azure problem and replies with short, numbered troubleshooting steps. Scope: Azure Virtual Machines (RDP, SSH, boot, disks, extensions), Networking (VNet, NSG, peering, DNS, Bastion) and AKS Tier-1 issues.</p>
-<h2 id="How-this-notebook-is-assembled">How this notebook is assembled<a class="anchor-link" href="#How-this-notebook-is-assembled">¶</a></h2><p>Each part was developed and run as its own notebook (Part A1 → C), all on the same GPU laptop, and passes files to the next part through <code>domain_corpus/</code> and <code>outputs/</code>. This notebook joins those executed notebooks in order; every code cell and output is copied unchanged from the run named at the top of each part. Markdown text was corrected in a few places after the final review (wording, units and the sources of numbers); no saved output was changed. The final-review notebook (<code>part_review_member3_v1.ipynb</code>) adds three sections, after B3, C2 and C3, with new measurements; one of them corrects the C3 peak-VRAM values, and the C3 text says so where those values appear. The parts share a few variable names (for example <code>model</code>), so to run the code again use the part notebooks, in order, from the assignment folder.</p>
-<table>
+<p><strong>Execution.</strong> The sections were executed in order on the same GPU laptop and pass their artefacts to the next section through <code>domain_corpus/</code> and <code>outputs/</code>. All code cells and outputs shown are from those runs. Sections reuse some variable names (for example <code>model</code>), so each section loads its own libraries and models.</p>
+<h2 id="Contents">Contents<a class="anchor-link" href="#Contents">¶</a></h2><table>
 <thead>
 <tr>
-<th>Part</th>
+<th>Section</th>
 <th>Content</th>
-<th>Marks</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>A1</td>
-<td>Data collection and cleaning: 254 PDFs → 218 cleaned <code>.txt</code> files</td>
-<td>1</td>
+<td>Data collection and cleaning: 254 PDFs to 218 cleaned <code>.txt</code> files</td>
 </tr>
 <tr>
 <td>A2</td>
 <td>Baseline outputs of Qwen3-1.7B in bf16, architecture report</td>
-<td>1</td>
 </tr>
 <tr>
 <td>B1</td>
 <td>Instruction dataset: 378 reviewed pairs, 302 train / 76 eval</td>
-<td>2</td>
 </tr>
 <tr>
 <td>B2</td>
 <td>QLoRA fine-tuning with Adapter B</td>
-<td>2</td>
 </tr>
 <tr>
 <td>B3</td>
 <td>Adapter vs baseline on the 3 prompts and on all 76 eval pairs</td>
-<td>1</td>
 </tr>
 <tr>
 <td>C1</td>
 <td>7 decoding configurations on the 3 prompts</td>
-<td>3</td>
 </tr>
 <tr>
 <td>C2</td>
 <td>Speculative decoding (Qwen3-0.6B draft) and prompt lookup</td>
-<td>2</td>
 </tr>
 <tr>
 <td>C3</td>
 <td>4-bit NF4 quantization and cost per 1M tokens</td>
-<td>3</td>
 </tr>
 <tr>
 <td>Extension</td>
-<td>Adapter + 4-bit + speculative decoding (no marks)</td>
-<td>—</td>
+<td>Adapter + 4-bit + speculative decoding</td>
 </tr>
 </tbody>
 </table>
-<h2 id="Team-contributions">Team contributions<a class="anchor-link" href="#Team-contributions">¶</a></h2><p>The work was split equally: each member owned one stage of the pipeline from design to write-up (25% each). Only Member 3's laptop has a GPU, so Members 1, 2 and 4 built and tested their notebooks on a small model, and Member 3 ran them on the GPU and returned the outputs.</p>
+<h2 id="Team-contributions">Team contributions<a class="anchor-link" href="#Team-contributions">¶</a></h2><p>The work was split equally: each member owned one stage of the pipeline (25% each). Members 1, 2 and 4 developed and tested their code on a small model; Member 3 ran all GPU workloads.</p>
 <table>
 <thead>
 <tr>
-<th>Member · role</th>
-<th>Owns</th>
+<th>Member</th>
+<th>Role</th>
+<th>Sections</th>
 <th>Contribution</th>
-<th>Main files</th>
 <th>Share</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Member 1</strong> · Data &amp; integration</td>
+<td>Member 1</td>
+<td>Data and integration</td>
 <td>A1, final notebook</td>
-<td>Collected 254 Microsoft Learn troubleshooting PDFs (145 VM, 66 networking, 43 AKS). Built the cleaning pipeline (extraction, artifact cleanup, length filter, SHA-256 + MinHash deduplication, English filter), giving 218 clean <code>.txt</code> files. Combined all parts into this final notebook in A → C order.</td>
-<td><code>part_a1_member1_v5.ipynb</code>, <code>domain_corpus/</code></td>
+<td>Collected 254 Microsoft Learn troubleshooting PDFs (145 VM, 66 networking, 43 AKS). Built the cleaning pipeline (text extraction, artefact removal, length filter, SHA-256 and MinHash deduplication, language filter) that produced 218 <code>.txt</code> files. Combined all sections into this notebook.</td>
 <td>25%</td>
 </tr>
 <tr>
-<td><strong>Member 2</strong> · Dataset &amp; evaluation</td>
+<td>Member 2</td>
+<td>Dataset and evaluation</td>
 <td>B1, B3</td>
-<td>Wrote the generation prompt and the B1 pipeline (excerpts, automatic quality checks, 80/20 split by article, seed 44). Led the review of 455 candidates, keeping 378 pairs. Designed and wrote the B3 before/after comparison: correctness, terminology, completeness, hallucinations.</td>
-<td><code>part_b1_member2_v6.ipynb</code>, <code>instruction_dataset.jsonl</code></td>
+<td>Wrote the generation prompt and the B1 pipeline (chunking, automatic quality checks, article-level 80/20 split). Led the review of 455 candidates down to 378 pairs. Designed and wrote the B3 before/after comparison.</td>
 <td>25%</td>
 </tr>
 <tr>
-<td><strong>Member 3</strong> · Training &amp; execution</td>
-<td>A2, B2, all GPU runs</td>
-<td>Ran the bf16 baseline and the architecture report. Trained Adapter B with QLoRA, including the learning-rate sweep. Ran every notebook on the GPU laptop (B1 generation, B3, Part C) and added the final-review measurements.</td>
-<td><code>part_a2_member3_v2.ipynb</code>, <code>part_b2_member3_v4.ipynb</code>, <code>part_review_member3_v1.ipynb</code></td>
+<td>Member 3</td>
+<td>Training and execution</td>
+<td>A2, B2, GPU runs</td>
+<td>Ran the bf16 baseline and architecture report. Trained Adapter B with QLoRA, including the learning-rate sweep. Executed all GPU workloads (B1 generation, B3, Part C) and the additional B3, C2 and C3 measurements.</td>
 <td>25%</td>
 </tr>
 <tr>
-<td><strong>Member 4</strong> · Speed &amp; cost</td>
-<td>C1–C3, extension</td>
-<td>Prepared the Part C notebook: 10 benchmark prompts, 7 decoding configurations, speculative decoding with the 0.6B draft, 4-bit NF4 setup and the cost formula. Analysed the decoding, speed, memory and cost results and wrote the deployment recommendations.</td>
-<td><code>part_c_member4_v3.ipynb</code></td>
+<td>Member 4</td>
+<td>Speed and cost</td>
+<td>C1, C2, C3, Extension</td>
+<td>Built the Part C benchmark: 10 domain prompts, 7 decoding configurations, speculative decoding, the 4-bit NF4 setup and the cost model. Analysed the results and wrote the deployment recommendations.</td>
 <td>25%</td>
 </tr>
 </tbody>
@@ -7967,14 +7956,13 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=acecb109">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d224a120">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Final-prompts,-hyperparameters-and-benchmark-settings">Final prompts, hyperparameters and benchmark settings<a class="anchor-link" href="#Final-prompts,-hyperparameters-and-benchmark-settings">¶</a></h1><p>Collected here as the submission rules require; each value is taken from the part notebook that used it.</p>
-<h3 id="Prompts">Prompts<a class="anchor-link" href="#Prompts">¶</a></h3><p>The 3 fixed domain prompts (A2 baseline, B3, C1, C2) are prompts 1–3. The 10 C3 benchmark prompts are 1–10. No system prompt is used anywhere; every prompt goes through the Qwen3 chat template with <code>enable_thinking=False</code>.</p>
+<h1 id="Prompts,-hyperparameters-and-benchmark-settings">Prompts, hyperparameters and benchmark settings<a class="anchor-link" href="#Prompts,-hyperparameters-and-benchmark-settings">¶</a></h1><h3 id="Prompts">Prompts<a class="anchor-link" href="#Prompts">¶</a></h3><p>Prompts 1 to 3 are the fixed domain prompts (A2, B3, C1, C2); C3 uses all 10. No system prompt is used: every prompt goes through the Qwen3 chat template with <code>enable_thinking=False</code>.</p>
 <table>
 <thead>
 <tr>
@@ -8036,9 +8024,9 @@ a.anchor-link {
 </tr>
 </tbody>
 </table>
-<p><strong>Evaluation set (B3):</strong> the 76 held-out pairs in <code>outputs/b1_eval.jsonl</code> (20% split, seed 44, grouped by source article so that no article appears in both train and eval).</p>
-<p><strong>B1 generation prompt:</strong> the exact template is printed in Part B1 (generator: Ollama <code>gemma4:26b</code>).</p>
-<h3 id="Models-and-training-(B2)">Models and training (B2)<a class="anchor-link" href="#Models-and-training-(B2)">¶</a></h3><table>
+<p><strong>Evaluation set (B3):</strong> 76 held-out pairs (20% split, seed 44, grouped by source article, so no article appears in both train and eval).</p>
+<p><strong>B1 generation prompt:</strong> printed in B1 (generator: Ollama <code>gemma4:26b</code>).</p>
+<h3 id="Training-(B2)">Training (B2)<a class="anchor-link" href="#Training-(B2)">¶</a></h3><table>
 <thead>
 <tr>
 <th>Setting</th>
@@ -8047,8 +8035,8 @@ a.anchor-link {
 </thead>
 <tbody>
 <tr>
-<td>Base model / tokenizer</td>
-<td><code>Qwen/Qwen3-1.7B</code> (same tokenizer in every part)</td>
+<td>Base model and tokenizer</td>
+<td><code>Qwen/Qwen3-1.7B</code>, same tokenizer in every section</td>
 </tr>
 <tr>
 <td>Quantization during training</td>
@@ -8056,11 +8044,11 @@ a.anchor-link {
 </tr>
 <tr>
 <td>Adapter</td>
-<td>B: r = 16, alpha = 32, dropout 0.05, target modules <code>q_proj</code>, <code>v_proj</code> (3,211,264 trainable parameters, 0.19%)</td>
+<td>B: r = 16, alpha = 32, dropout 0.05, <code>q_proj</code>, <code>v_proj</code> (3,211,264 trainable parameters, 0.19%)</td>
 </tr>
 <tr>
 <td>Trainer</td>
-<td>TRL <code>SFTTrainer</code> on the Qwen3 chat template, loss on the answer tokens only</td>
+<td>TRL <code>SFTTrainer</code> on the Qwen3 chat template, completion-only loss</td>
 </tr>
 <tr>
 <td>Batch size</td>
@@ -8068,7 +8056,7 @@ a.anchor-link {
 </tr>
 <tr>
 <td>Learning rate</td>
-<td>5e-4, cosine schedule, 10 warm-up steps (chosen by a sweep on the eval split)</td>
+<td>5e-4, cosine schedule, 10 warm-up steps (selected by a sweep on the eval split)</td>
 </tr>
 <tr>
 <td>Epochs / steps</td>
@@ -8084,41 +8072,45 @@ a.anchor-link {
 </tr>
 <tr>
 <td>Seed</td>
-<td>44 (team group number)</td>
+<td>44</td>
 </tr>
 </tbody>
 </table>
 <h3 id="Generation-and-benchmark-settings">Generation and benchmark settings<a class="anchor-link" href="#Generation-and-benchmark-settings">¶</a></h3><table>
 <thead>
 <tr>
-<th>Part</th>
+<th>Section</th>
 <th>Settings</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>A2 baseline, B3</td>
+<td>A2, B3</td>
 <td>Greedy, <code>max_new_tokens=300</code>, bf16</td>
 </tr>
 <tr>
 <td>C1</td>
-<td><code>max_new_tokens=150</code>. Greedy; Beam search <code>num_beams=4</code>, <code>early_stopping=True</code>; Top-K <code>top_k=50</code> (T = 1.0, top_p = 1.0); Top-P <code>top_p=0.9</code> (top_k = 0, T = 1.0); Temperature 0.3, 0.7, 1.2 (top_k = 0, top_p = 1.0). All options set explicitly, because Qwen3's default generation config samples. Seed 44 before each sampled run</td>
+<td><code>max_new_tokens=150</code>. Greedy; beam search <code>num_beams=4</code>, <code>early_stopping=True</code>; Top-K <code>top_k=50</code> (T = 1.0, top_p = 1.0); Top-P <code>top_p=0.9</code> (top_k = 0, T = 1.0); temperature 0.3, 0.7, 1.2 (top_k = 0, top_p = 1.0). All options are set explicitly because Qwen3's default generation config samples. Seed 44 before each sampled run</td>
 </tr>
 <tr>
 <td>C2</td>
-<td>Draft <code>Qwen/Qwen3-0.6B</code> (bf16, same tokenizer), greedy; draft lengths 20 (default), 3 and 5 (<code>num_assistant_tokens</code>, constant schedule); prompt lookup with 10 tokens</td>
+<td>Draft <code>Qwen/Qwen3-0.6B</code> (bf16), greedy; draft lengths 20 (default), 3 and 5 (<code>num_assistant_tokens</code>, constant schedule); prompt lookup with 10 tokens</td>
 </tr>
 <tr>
 <td>C3</td>
-<td>Greedy (best strategy from C1), 10 prompts, <code>max_new_tokens=150</code>; bf16; <code>BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)</code>; 4-bit + speculative with draft length 3 (fastest in C2)</td>
+<td>Greedy, 10 prompts, <code>max_new_tokens=150</code>; bf16; <code>BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)</code>; 4-bit + speculative with draft length 3; repeated 3 times for the median</td>
 </tr>
 <tr>
 <td>Timing</td>
-<td>Wall-clock time of <code>generate()</code> with <code>torch.cuda.synchronize()</code>, after a warm-up run; peak VRAM = <code>torch.cuda.max_memory_allocated()</code> after a reset once the models are loaded (the C3 values, which also counted an unused draft, are corrected in the C3 addition). Units: Part C reports GiB (1024³ bytes), A2 and B2 report GB (10⁹ bytes); 1 GiB = 1.074 GB</td>
+<td>Wall-clock time of <code>generate()</code> with <code>torch.cuda.synchronize()</code>, after a warm-up; peak VRAM from <code>torch.cuda.max_memory_allocated()</code> after a reset once the models are loaded</td>
+</tr>
+<tr>
+<td>Units</td>
+<td>Part C reports GiB (1024³ bytes), A2 and B2 report GB (10⁹ bytes); 1 GiB = 1.074 GB</td>
 </tr>
 <tr>
 <td>Cost</td>
-<td>(1,000,000 ÷ tok/s) ÷ 3600 × ₹3.50 (T4 rate). The speeds were measured on an RTX 4070 Laptop GPU (8 GB), so the costs are an estimate at the T4 price</td>
+<td>(1,000,000 / tok/s) / 3600 × hourly rate (₹3.50 T4, ₹12.00 A100); speeds measured on the RTX 4070 Laptop GPU</td>
 </tr>
 </tbody>
 </table>
@@ -8126,37 +8118,24 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e00a1e1e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=afb07047">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Part-A-%E2%80%94-Domain-Data-Collection-&amp;-Instruction-Dataset-%5B2-Marks%5D">Part A — Domain Data Collection &amp; Instruction Dataset [2 Marks]<a class="anchor-link" href="#Part-A-%E2%80%94-Domain-Data-Collection-&amp;-Instruction-Dataset-%5B2-Marks%5D">¶</a></h1>
+<h1 id="Part-A:-Domain-Data-Collection">Part A: Domain Data Collection<a class="anchor-link" href="#Part-A:-Domain-Data-Collection">¶</a></h1>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=af1cae94">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8d25b491">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<blockquote>
-<p><strong>Source:</strong> <code>part_a1_member1_v5.ipynb</code>, run on 4 Dec 2026 on the RTX 4070 Laptop GPU. Code cells and outputs are copied unchanged from that run.</p>
-</blockquote>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2500bf4a">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-A-%C2%B7-Step-1-%E2%80%94-Data-Collection-&amp;-Cleaning-(Member-1)">Part A · Step 1 — Data Collection &amp; Cleaning (Member 1)<a class="anchor-link" href="#Part-A-%C2%B7-Step-1-%E2%80%94-Data-Collection-&amp;-Cleaning-(Member-1)">¶</a></h2><p>The Microsoft Learn PDFs are in <code>raw_pdfs/virtual_machines/</code>, <code>raw_pdfs/networking/</code> and <code>raw_pdfs/aks/</code>. The assignment requires at least five source PDFs and the team uses every Tier-1 article in the Microsoft Learn troubleshooting tables of contents for Azure VMs, networking, and AKS (254 PDFs).</p>
+<h2 id="A1.-Data-collection-and-cleaning">A1. Data collection and cleaning<a class="anchor-link" href="#A1.-Data-collection-and-cleaning">¶</a></h2><p>The 254 source PDFs cover every Tier-1 article in the Microsoft Learn troubleshooting tables of contents for Azure VMs, networking and AKS (the spec requires at least 5). They are read from <code>raw_pdfs/</code>, grouped by topic.</p>
 </div>
 </div>
 </div>
@@ -8210,20 +8189,20 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=db0d5f19">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d5a120a1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Extraction-and-cleaning">Extraction and cleaning<a class="anchor-link" href="#Extraction-and-cleaning">¶</a></h3><ul>
-<li>Extract text from each PDF page in reading order. Each retained source document becomes one UTF-8 text file.</li>
-<li>Strip the trailing Microsoft Learn URL and page counter added by the PDF print dialog. Match only the final line with both components.</li>
-<li>Remove PDF artifacts that corrupt commands and add noise: rejoin words split by the PDF line-wrap hyphen (U+2010, e.g. <code>&lt;MyManagedClus‐ter&gt;</code>), drop callout icon glyphs (<code>７Note</code>), delete the "Was this article helpful?" feedback boilerplate and "Expand table" button text, and trim indentation and repeated blank lines.</li>
-<li>Drop pages under 200 characters to remove nearly empty prints and navigation fragments. Require 1,000 characters across a source's remaining pages so each article has enough context for instruction generation.</li>
-<li>Compare pages using SHA-256 of case-folded text with normalized whitespace, followed by 128-permutation MinHash on five-word shingles. A MinHash Jaccard estimate of 0.8 or higher marks a near-duplicate. Keep the first matching page in filename and page order.</li>
-<li>Use seeded <code>langdetect</code> on the remaining text of each document to retain English sources.</li>
-</ul>
+<h3 id="Extraction-and-cleaning-pipeline">Extraction and cleaning pipeline<a class="anchor-link" href="#Extraction-and-cleaning-pipeline">¶</a></h3><ol>
+<li><strong>Text extraction:</strong> PyMuPDF, page by page in reading order; one UTF-8 <code>.txt</code> file per source document.</li>
+<li><strong>Print-footer removal:</strong> strips the Microsoft Learn URL and page counter added by the browser print dialog (final line only, and only when both are present).</li>
+<li><strong>Artefact cleanup:</strong> rejoins words split by the PDF line-wrap hyphen (U+2010, for example <code>&lt;MyManagedClus‐ter&gt;</code>), removes callout glyphs (<code>７Note</code>), the "Was this article helpful?" block and "Expand table" button text, and normalises whitespace.</li>
+<li><strong>Length filter:</strong> drops pages under 200 characters (empty prints, navigation fragments) and documents under 1,000 characters, which are too short to ground several instruction pairs.</li>
+<li><strong>Deduplication:</strong> exact matches by SHA-256 of case-folded, whitespace-normalised page text, then near-duplicates by 128-permutation MinHash on 5-word shingles (Jaccard ≥ 0.8). The first page in filename order is kept.</li>
+<li><strong>Language filter:</strong> seeded <code>langdetect</code> on each document; only English is kept.</li>
+</ol>
 </div>
 </div>
 </div>
@@ -8376,13 +8355,13 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e996a22a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3c17ba93">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Corpus-statistics-and-outputs">Corpus statistics and outputs<a class="anchor-link" href="#Corpus-statistics-and-outputs">¶</a></h3><p>The measured counts are below; the inferences after them explain the step with the largest reduction, with examples.</p>
+<h3 id="Corpus-statistics">Corpus statistics<a class="anchor-link" href="#Corpus-statistics">¶</a></h3><p>Counts after every stage; the inferences below explain the largest reduction.</p>
 </div>
 </div>
 </div>
@@ -8519,38 +8498,45 @@ Deduplication removed the most pages (123): pages matched earlier pages.
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=422bfe13">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0d64ab00">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Inferences-from-the-run">Inferences from the run<a class="anchor-link" href="#Inferences-from-the-run">¶</a></h3><p><strong>Collection.</strong> The corpus covers every Tier-1 article in the official Microsoft Learn troubleshooting tables of contents for our three topics:</p>
-<ul>
-<li><strong>VM:</strong> Windows and Linux sections — connectivity, disks, extensions, VM agent, start/stop, restarts, health, Serial Console;</li>
-<li><strong>Networking:</strong> Virtual Network, Bastion, DNS, NAT Gateway, Private Link and Load Balancer;</li>
-<li><strong>AKS:</strong> connectivity, and node/node-pool availability.</li>
-</ul>
-<p>The full tables of contents list 868 articles. 618 were left out as out of scope (VM migration, Windows Update and activation, performance tuning, AKS add-ons and error-code catalogues).</p>
-<p>Before cleaning, 20 downloaded PDFs were set aside after checking:</p>
-<ul>
-<li>15 were "404 – Page not found" pages (table-of-contents links outside the troubleshooting section);</li>
-<li>5 repeated articles that were already in the corpus under another name.</li>
-</ul>
-<p>That leaves <strong>254 source PDFs</strong>: 145 VM, 66 networking, 43 AKS. Twelve were printed from the browser and carry a URL/page footer (151 footers removed); the rest were saved directly to PDF without one.</p>
-<p><strong>Which step reduced the corpus most?</strong></p>
-<ul>
-<li><strong>Deduplication: 123 pages and 27 whole documents.</strong> The Windows and Linux sections share about 30 articles (for example "FAQs for Azure Disks" and "VM stuck in a failed state"), which appear as identical <code>vm_…</code> and <code>vm_win_…</code> PDFs. SHA-256 on normalised page text matches them exactly; the copy that comes first in filename order is kept. MinHash (Jaccard ≥ 0.8 on 5-word shingles) is the safety net for reprinted pages that differ slightly.</li>
-<li><strong>Length filter: 62 pages and 9 documents.</strong><ul>
-<li>Pages under 200 characters were "Last updated on …" stubs, image-only pages and related-link lists.</li>
-<li>Documents under 1,000 characters were one-paragraph Load Balancer and Private Link notes, plus two very short VM notes. These hold too little procedure to ground several instruction pairs.</li>
-</ul>
-</li>
-<li><strong>Artifact cleanup: 294,909 characters (about 11%), the largest change in text volume.</strong> It removes indentation, rejoins 53 line-wrap hyphens that had corrupted commands (for example <code>&lt;MyManagedClus‐ter&gt;</code>), and drops callout icons, "Expand table" button text and feedback boilerplate. Four full-width colons (<code>：</code>) are left in place because they are part of Microsoft's own text, not extraction artifacts.</li>
-<li><strong>Language filter: 0 documents.</strong> Every source URL is <code>en-us</code>, and seeded <code>langdetect</code> classifies every document as English.</li>
-</ul>
-<p><strong>Final corpus: 218 text files, 1,609 pages, 2,251,315 characters</strong> (counted per page; the saved files add about 3,000 characters of page breaks and final newlines, so the per-topic table below, counted from the files, sums to 2,254,312).</p>
-<p><strong>Known residue.</strong> A final review found short web-page lines that the cleaning rules missed: "Last updated on <date>" in 181 files, the article's AI-authoring note in 46, a third-party disclaimer in 27 and the "New! Try VM assist" banner in 21. None of them appears in any instruction pair (checked in <code>instruction_dataset.jsonl</code>), because B1 pairs are built from procedure steps and commands. They were left in place so the corpus stays exactly the one B1 used; the next cleaning version should add rules for them.</date></p>
+<h3 id="A1-inferences">A1 inferences<a class="anchor-link" href="#A1-inferences">¶</a></h3><p><strong>Coverage.</strong> The corpus covers every Tier-1 article in the Microsoft Learn troubleshooting tables of contents for the three topics: VM (Windows and Linux: connectivity, disks, extensions, VM agent, start and stop, restarts, health, Serial Console), Networking (Virtual Network, Bastion, DNS, NAT Gateway, Private Link, Load Balancer) and AKS (connectivity, node and node-pool availability). Of the 868 articles in these tables of contents, 618 are out of scope (VM migration, Windows Update and activation, performance tuning, AKS add-ons, error-code catalogues). Before cleaning, 20 downloads were set aside: 15 "404 Page not found" pages and 5 repeats of articles already collected. Result: 254 PDFs (145 VM, 66 networking, 43 AKS).</p>
+<p><strong>Largest reduction: deduplication</strong> (123 pages, 27 documents). The Windows and Linux VM sections share about 30 articles (for example "FAQs for Azure Disks" and "VM stuck in a failed state"), which were saved as identical <code>vm_</code> and <code>vm_win_</code> PDFs. SHA-256 removes these exact copies; MinHash covers reprints that differ slightly.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Print-footer removal</td>
+<td>151 footers removed from 12 browser-printed PDFs</td>
+</tr>
+<tr>
+<td>Artefact cleanup</td>
+<td>294,909 characters removed (11%), the largest change in text volume; 53 broken commands rejoined</td>
+</tr>
+<tr>
+<td>Length filter</td>
+<td>62 pages and 9 documents removed: "Last updated" stubs, image-only pages, link lists, one-paragraph Load Balancer, Private Link and VM notes</td>
+</tr>
+<tr>
+<td>Deduplication</td>
+<td>123 pages and 27 documents removed</td>
+</tr>
+<tr>
+<td>Language filter</td>
+<td>Nothing removed: every source is en-us</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Final corpus:</strong> 218 files, 1,609 pages, 2,251,315 characters (counted per page; the saved files add about 3,000 characters of page breaks, so the per-topic counts sum to 2,254,312).</p>
 <table>
 <thead>
 <tr>
@@ -8581,76 +8567,56 @@ Deduplication removed the most pages (123): pages matched earlier pages.
 </tr>
 </tbody>
 </table>
-<p>Networking has fewer files but the most text, because the Load Balancer and Private Link guides are long. The dataset balance (40% VM / 35% networking / 25% AKS) is therefore set by per-topic pair targets in B1, not by text volume.</p>
-<p>Run libraries: PyMuPDF <code>1.26.7</code>, datasketch <code>2.0.0</code>, langdetect <code>1.0.9</code>.</p>
+<p>Networking has fewer files but the most text, because the Load Balancer and Private Link guides are long. The dataset balance is therefore set by per-topic pair targets in B1, not by text volume.</p>
+<p><strong>Known residue.</strong> A few web-page lines escaped the rules: "Last updated on [date]" (181 files), an AI-authoring note (46), a third-party disclaimer (27) and the "New! Try VM assist" banner (21). None reaches the instruction dataset, because B1 pairs are built from procedure steps and commands, so the corpus was kept exactly as B1 used it.</p>
+<p>Libraries: PyMuPDF 1.26.7, datasketch 2.0.0, langdetect 1.0.9.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7626730c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=85d8c6ad">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<blockquote>
-<p><strong>Source:</strong> <code>part_a2_member3_v2.ipynb</code>, run on 4 Dec 2026 on the RTX 4070 Laptop GPU. Code cells and outputs are copied unchanged from that run.</p>
-</blockquote>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8d23df8a">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-A-%E2%80%94-Step-2:-Baseline-Model-Output-(Member-3)">Part A — Step 2: Baseline Model Output (Member 3)<a class="anchor-link" href="#Part-A-%E2%80%94-Step-2:-Baseline-Model-Output-(Member-3)">¶</a></h2><p><strong>Assignment 1B · Variant 2 — Troubleshooting Assistant for Customer Support</strong>
-<strong>Scope: Azure Compute &amp; Connectivity Support — Virtual Machines, Networking and AKS</strong></p>
-<p>Goal: record how the <em>untuned</em> base model answers 3 domain prompts. These answers are the pre-adaptation baseline that Part B3 compares against the fine-tuned adapter.</p>
+<h2 id="A2.-Baseline-model-output">A2. Baseline model output<a class="anchor-link" href="#A2.-Baseline-model-output">¶</a></h2><p>The untuned base model answers the 3 fixed domain prompts. These outputs are the pre-adaptation baseline that B3 compares with the fine-tuned adapter.</p>
 <table>
 <thead>
 <tr>
 <th>Setting</th>
 <th>Value</th>
-<th>Why</th>
+<th>Reason</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Model</td>
 <td><code>Qwen/Qwen3-1.7B</code></td>
-<td>Fits 8 GB VRAM in bf16 alongside the 0.6B draft model needed in Part C; same tokenizer as the draft</td>
+<td>Fits 8 GB VRAM in bf16 together with the 0.6B draft model used in C2; same tokenizer</td>
 </tr>
 <tr>
 <td>Precision</td>
 <td>bfloat16</td>
-<td>Required by the spec; RTX 4070 (Ada, sm_89) supports bf16 natively</td>
+<td>Required by the spec; native on the RTX 4070 (Ada, sm_89)</td>
 </tr>
 <tr>
 <td>System prompt</td>
-<td>none</td>
+<td>None</td>
 <td>Required by the spec</td>
 </tr>
 <tr>
 <td>Chat template</td>
 <td><code>enable_thinking=False</code></td>
-<td>Qwen3 otherwise emits <code>&lt;think&gt;</code> reasoning that consumes the token budget</td>
+<td>Otherwise Qwen3 spends the token budget on <code>&lt;think&gt;</code> reasoning</td>
 </tr>
 <tr>
 <td>Decoding</td>
-<td>greedy, <code>max_new_tokens=300</code></td>
-<td>Deterministic, so the B3 comparison reflects the adapter, not sampling noise</td>
-</tr>
-<tr>
-<td>Hardware</td>
-<td>RTX 4070 Laptop, 8 GB</td>
-<td>Member 3's laptop</td>
+<td>Greedy, <code>max_new_tokens=300</code></td>
+<td>Deterministic, so B3 differences come from the adapter, not from sampling</td>
 </tr>
 </tbody>
 </table>
-<p>Code follows the Google Python Style Guide (module imports, docstrings, type hints, 80-column lines).</p>
 </div>
 </div>
 </div>
@@ -8898,13 +8864,13 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU | bf16 supported: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=469d6cd8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=66b3bdc7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="3.-The-3-fixed-domain-prompts">3. The 3 fixed domain prompts<a class="anchor-link" href="#3.-The-3-fixed-domain-prompts">¶</a></h3><p>One real Tier-1 ticket per area of our corpus: Azure Virtual Machines (RDP failure), Azure Networking (VNet peering connectivity) and AKS (ImagePullBackOff from Azure Container Registry). <strong>These exact prompts are reused in Part B3 and Part C1, so do not change them.</strong></p>
+<h3 id="3.-The-3-fixed-domain-prompts">3. The 3 fixed domain prompts<a class="anchor-link" href="#3.-The-3-fixed-domain-prompts">¶</a></h3><p>One Tier-1 ticket per area: Azure VM (RDP internal error), networking (VNet peering connectivity) and AKS (ImagePullBackOff from Azure Container Registry). The same prompts are reused in B3, C1 and C2.</p>
 </div>
 </div>
 </div>
@@ -9201,120 +9167,63 @@ netsh interface ipv
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5d89bab6">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f63ee785">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="5.-Inferences">5. Inferences<a class="anchor-link" href="#5.-Inferences">¶</a></h3><p><strong>Architecture</strong></p>
+<h3 id="A2-inferences">A2 inferences<a class="anchor-link" href="#A2-inferences">¶</a></h3><p><strong>Architecture</strong></p>
 <ul>
-<li>Qwen3-1.7B has <strong>1,720,574,976 parameters</strong> in <strong>28 decoder layers</strong>, with hidden size <strong>2048</strong> and a <strong>151,936-row vocabulary</strong>. The tokenizer defines 151,669 tokens; the extra embedding rows are padding that gives GPU-friendly matrix shapes.</li>
-<li>The input and output embeddings are <strong>tied</strong>, so the 151,936 × 2048 matrix (about 311 M parameters, about 18% of the model) is stored once. That is why the model is "1.7B" rather than about 2.0B.</li>
-<li><strong>Grouped-query attention</strong> (16 query heads sharing 8 KV heads) halves the KV cache, which matters for VRAM in Part C.</li>
-<li>All 1.72 B parameters are trainable here. In Part B2, QLoRA freezes them and trains only the small Adapter B matrices.</li>
+<li>1,720,574,976 parameters, 28 decoder layers, hidden size 2048, vocabulary 151,936 embedding rows (151,669 tokenizer tokens; the extra rows are padding for GPU-friendly matrix shapes).</li>
+<li>Tied input and output embeddings: the 151,936 × 2048 matrix (about 311M parameters, 18% of the model) is stored once.</li>
+<li>Grouped-query attention (16 query heads, 8 KV heads) halves the KV cache.</li>
 </ul>
-<p><strong>Memory and speed (bf16, RTX 4070 Laptop, 8 GB)</strong></p>
+<p><strong>Memory and throughput</strong></p>
 <ul>
-<li>The weights use <strong>3.44 GB</strong> (1.72 B × 2 bytes). Peak VRAM during generation is <strong>4.37 GB</strong>, which leaves room to load the 0.6 B draft model alongside it in Part C2.</li>
-<li>Throughput was <strong>15.4, 20.8 and 20.9 tok/s</strong> (300 tokens each). Prompts 2 and 3 are steady at about 21 tok/s, as expected: every new token runs the same 28 layers over all 3.44 GB of weights, so the speed depends on the GPU, not the prompt (the C3 addition shows that the limit is fixed per-layer work, not memory bandwidth). Prompt 1 ran about 26% slower at the same length. It is the first long generation after a 12-token warm-up, so the laptop GPU had probably not yet reached its sustained clock speed, or another process briefly used the GPU.</li>
-<li>Across three runs of this notebook on the same laptop, per-prompt speed ranged from about 10 to 22.6 tok/s (earlier runs of the part notebook; only the last run's outputs are shown) while the generated text stayed identical (greedy decoding). Laptop GPU clocks change with temperature, power mode and background load, so a single timing is not a reliable benchmark. <strong>Lesson for Part C:</strong> use a full-length warm-up generation, run plugged in and in performance mode with Ollama closed, repeat each timing at least twice, and report the median.</li>
+<li>The weights take 3.44 GB (1.72B × 2 bytes) and peak VRAM during generation is 4.37 GB, which leaves room for the 0.6B draft model in C2.</li>
+<li>Throughput was 15.4, 20.8 and 20.9 tok/s for 300 tokens each. Prompts 2 and 3 are stable at about 21 tok/s: every decode step runs the same 28 layers over all weights, so speed depends on the GPU, not on the prompt (C3 shows that fixed per-layer work, not memory bandwidth, is the limit). Prompt 1 was 26% slower, most likely because the GPU had not reached its sustained clock after the short warm-up.</li>
+<li>Across three runs, per-prompt speed ranged from about 10 to 22.6 tok/s with identical text. A single timing on a laptop GPU is not a reliable benchmark, so Part C uses warm-up runs and repeated timings.</li>
 </ul>
-<p><strong>Quality of the baseline answers</strong></p>
-<ol>
-<li><strong>Format is unsuitable for ticket deflection.</strong><ul>
-<li>All three answers hit the 300-token limit and were cut off mid-step (prompt 1 stops in the middle of a command).</li>
-<li>Each opens by restating the question and uses emojis, multi-level headings, heavy bold text and horizontal rules.</li>
-<li>A Tier-1 assistant needs 3–6 short numbered steps, like the Variant 2 reference answers.</li>
-</ul>
-</li>
-<li><strong>Generic steps first, real causes missed.</strong><ul>
-<li>Prompt 1 spends its budget on "check the VM is running" (the user already said it is) and public-IP checks.</li>
-<li>Within its 300 tokens it does not reach the causes Microsoft documents for the RDP <em>internal error</em>: another process on port 3389 (<code>Netstat -anob</code>), an expired RDP self-signed certificate, disabled TLS, and Serial Console access.</li>
-</ul>
-</li>
-<li><strong>Partly wrong networking advice.</strong><ul>
-<li>Prompt 2 claims peering can be set up in the "wrong direction". In fact peering must exist on <strong>both</strong> VNets and show the status <em>Connected</em>.</li>
-<li>It mentions a "Peer Subnet" setting and is cut off before NSGs, user-defined routes, effective routes or IP flow verify, which are the main checks in Microsoft's peering guide.</li>
-</ul>
-</li>
-<li><strong>Outdated or unsafe AKS advice (hallucination risk).</strong><ul>
-<li>Prompt 3 recommends creating a service principal with the <strong>Contributor</strong> role, far more privilege than needed; Microsoft's guidance is the AcrPull role, or <code>az aks update --attach-acr</code>.</li>
-<li>It builds the pull secret with <code>kubectl create secret generic</code>; registry credentials need the <code>docker-registry</code> type.</li>
-<li>It suggests adding the secret to the kubeconfig, which has no effect on image pulls.</li>
-<li>It uses the retired name "Azure Active Directory" (now Microsoft Entra ID).</li>
-<li>Within its 300 tokens it does not mention <code>az aks check-acr</code>, the documented first diagnostic.</li>
-</ul>
-</li>
-<li><strong>What it does well:</strong> it identifies the right broad areas (NSG and port 3389, peering configuration, registry authentication) and orders checks from simple to complex.</li>
-</ol>
-<p><strong>What fine-tuning (Part B) must fix, and B3 will measure</strong></p>
+<p><strong>Answer quality</strong></p>
 <ul>
-<li><strong>Format:</strong> our instruction dataset uses short, plain numbered steps (no headings, bold, emojis or separators), so the adapter should learn concise answers that finish within the token budget.</li>
-<li><strong>Grounding:</strong> responses built only from Microsoft Learn troubleshooting text should replace generic or outdated steps with documented commands (<code>az aks check-acr</code>, <code>az network vnet peering show --query peeringState</code>, Serial Console checks).</li>
-<li><strong>Fair comparison:</strong> B3 reuses these 3 prompts with identical decoding (greedy, <code>max_new_tokens=300</code>, no system prompt), so any difference comes from the adapter.</li>
+<li><strong>Format:</strong> all three answers hit the 300-token limit mid-step, after restating the question with emojis, multi-level headings, bold text and horizontal rules. A Tier-1 assistant needs 3 to 6 short numbered steps.</li>
+<li><strong>RDP (prompt 1):</strong> spends the budget on generic checks (VM state, public IP) and, within 300 tokens, does not reach the documented causes of the internal error: another process on port 3389 (<code>Netstat -anob</code>), an expired RDP self-signed certificate, disabled TLS, and Serial Console access.</li>
+<li><strong>VNet peering (prompt 2):</strong> claims peering can be set up in the "wrong direction"; in fact peering must exist on both VNets with the status Connected. It invents a "Peer Subnet" setting and is cut off before NSGs, user-defined routes, effective routes and IP flow verify.</li>
+<li><strong>ImagePullBackOff (prompt 3), hallucination risk:</strong> recommends a service principal with the Contributor role (Microsoft documents the AcrPull role or <code>az aks update --attach-acr</code>), creates the secret with <code>kubectl create secret generic</code> (registry credentials need the <code>docker-registry</code> type), adds it to the kubeconfig (no effect on image pulls) and uses the retired name "Azure Active Directory". It does not mention <code>az aks check-acr</code>, the documented first diagnostic.</li>
+<li><strong>Strength:</strong> it identifies the right broad areas (NSG and port 3389, peering configuration, registry authentication) and orders checks from simple to complex.</li>
 </ul>
-<p><em>Note:</em> this baseline uses <code>max_new_tokens=300</code> (the spec sets no limit for A2) so answers have room to finish. Part C1 uses the spec-mandated 150, so A2 and C1 outputs are not token-for-token comparable.</p>
+<p><strong>What fine-tuning must fix (measured in B3):</strong> concise plain-text numbered steps that finish within the budget, and documented commands such as <code>az aks check-acr</code> and <code>az network vnet peering show --query peeringState</code>.</p>
+<p>A2 uses <code>max_new_tokens=300</code> (the spec sets no limit), while C1 uses the mandated 150, so A2 and C1 outputs are not token-for-token comparable.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=39aa0048">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dc239403">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Part-B-%E2%80%94-Instruction-Fine-Tuning-with-QLoRA-%5B5-Marks%5D">Part B — Instruction Fine-Tuning with QLoRA [5 Marks]<a class="anchor-link" href="#Part-B-%E2%80%94-Instruction-Fine-Tuning-with-QLoRA-%5B5-Marks%5D">¶</a></h1>
+<h1 id="Part-B:-Instruction-Fine-Tuning-with-QLoRA">Part B: Instruction Fine-Tuning with QLoRA<a class="anchor-link" href="#Part-B:-Instruction-Fine-Tuning-with-QLoRA">¶</a></h1>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b4ba3e15">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=acac5bad">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<blockquote>
-<p><strong>Source:</strong> <code>part_b1_member2_v6.ipynb</code>, run on 4 Dec 2026 on the RTX 4070 Laptop GPU. Code cells and outputs are copied unchanged from that run. This notebook ran in <code>finalize</code> mode: it reads the reviewed candidates and writes the dataset and the split. The Ollama generation itself (several hours) ran earlier in the same pipeline, in v4 (full run) and v5 (top-up); the generation inferences below describe those runs.</p>
-</blockquote>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=58b0b743">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-B1-%E2%80%94-Instruction-Dataset-Creation-(Member-2)-%C2%B7-v6">Part B1 — Instruction Dataset Creation (Member 2) · v6<a class="anchor-link" href="#Part-B1-%E2%80%94-Instruction-Dataset-Creation-(Member-2)-%C2%B7-v6">¶</a></h2><p>Read the cleaned Azure articles in <code>domain_corpus/</code> (218 articles from A1 v5) and create grounded support questions with numbered answers. Run from the assignment folder.</p>
-<p><strong>Changes from v2, based on the pilot review</strong> (0 of 12 v2 pilot pairs were usable as-is):</p>
+<h2 id="B1.-Instruction-dataset-creation">B1. Instruction dataset creation<a class="anchor-link" href="#B1.-Instruction-dataset-creation">¶</a></h2><p>The cleaned articles in <code>domain_corpus/</code> are split into excerpts, and a local LLM (Ollama <code>gemma4:26b</code>) writes customer questions with numbered answers grounded only in each excerpt. Automatic checks and a manual review filter the candidates before the 80/20 split.</p>
+<p><strong>Prompt iterations</strong> (pilot runs before the full generation):</p>
 <ul>
-<li>larger excerpts that split at paragraph breaks, because 3,600-character line splits cut procedures in half;</li>
-<li>a stricter prompt: 3–6 complete plain-text steps, conditions kept with their steps, no references to other steps or articles, self-contained questions;</li>
-<li>automatic checks before human review: step format, dangling colons, cross-references, every command/flag/cmdlet present in the source excerpt, and no paraphrases of the 3 fixed evaluation prompts. Failed pairs go to <code>outputs/b1_auto_rejected.jsonl</code> with reasons;</li>
-<li>a pilot sampled across all three topics.</li>
+<li><strong>First pilot:</strong> 0 of 12 pairs usable. Fixed-length 3,600-character splits cut procedures in half, and answers cited "Step 3" or the article.</li>
+<li><strong>Second pilot:</strong> paragraph-based excerpts (up to 6,000 characters), a stricter prompt (3 to 6 complete plain-text steps, conditions kept with their steps, no cross-references, self-contained questions) and automatic checks (step format, dangling colons, cross-references, every command, flag and cmdlet present in the excerpt, no paraphrase of the 3 fixed evaluation prompts). All 7 pairs that passed were usable.</li>
+<li><strong>Final pipeline:</strong> accepts flags wrapped at a hyphen in the PDF (<code>--vnet-</code> / <code>name</code>), rejects references to the answer's own steps ("rerun Step 1"), samples a balanced, seeded set of excerpts per topic, accepts 2 to 6 steps (the pilot showed many correct two-step fixes), adds a top-up run on unused excerpts, and splits by source article.</li>
 </ul>
-<p><strong>Changes in v4, from the v3 pilot</strong> (7 of 7 pairs that passed the checks were usable; 16 of 23 were auto-rejected under the v3 rules; re-checked with the v4 rules, 16 of 23 pass, as the code comment below says):</p>
-<ul>
-<li>fixed a false rejection: commands wrapped at a hyphen in the PDF (<code>--vnet-</code> / <code>name</code>) are now matched;</li>
-<li>references to the article's own step numbers ("rerun Step 1") are rejected;</li>
-<li>the full run samples a balanced, seeded set of excerpts per topic from the 218-article corpus instead of every excerpt, so generation fits in a few hours;</li>
-<li>step limits are constants: the prompt asks for 3–6 steps, and the check accepts 2–6, because the pilot showed many correct two-step fixes (reset a password, check routing, read ingress logs);</li>
-<li>dataset target of about 375 reviewed pairs (350–450), justified by corpus coverage and manual-review effort. The spec sets no size; it asks for a size appropriate to the model/GPU, with justification.</li>
-</ul>
-<p><strong>Changes in v5, after the full run and its review</strong> (v4 full run: 196 excerpts → 396 candidates; review kept 330):</p>
-<ul>
-<li><code>topup</code> mode generates from excerpts that were not used before, per topic, to close the gap to the target; questions already generated are skipped;</li>
-<li><code>finalize</code> reads <code>outputs/b1_candidates_reviewed.jsonl</code>, which merges the reviewed full and top-up candidates with their approve/fix decisions.</li>
-</ul>
-<p><strong>Changes in v6, after the first finalize</strong> (a random 80/20 split put 58 of 76 eval pairs next to a training pair from the same excerpt):</p>
-<ul>
-<li><code>finalize</code> now splits by source article, per topic: whole articles go to the eval set until it holds about 20% of each topic's pairs, so no article is in both sets and eval measures performance on unseen articles.</li>
-</ul>
-<p>Modes: <code>preview</code> → <code>pilot</code> (Ollama <code>gemma4:26b</code>) → review → <code>full</code> → review → <code>finalize</code>.</p>
+<p><strong>Run modes:</strong> <code>pilot</code>, <code>full</code> and <code>topup</code> call Ollama; <code>finalize</code> exports the dataset. The outputs below are from the <code>finalize</code> run; the generation itself ran earlier in <code>full</code> and <code>topup</code> mode and is summarised in the generation inferences.</p>
 </div>
 </div>
 </div>
@@ -9386,13 +9295,13 @@ netsh interface ipv
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f7ddee16">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=259ceef6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Generation">Generation<a class="anchor-link" href="#Generation">¶</a></h3><h4 id="Chunk-the-cleaned-corpus">Chunk the cleaned corpus<a class="anchor-link" href="#Chunk-the-cleaned-corpus">¶</a></h4><p>Split each article at paragraph breaks into excerpts of up to about 6,000 characters, keeping the source filename and an excerpt ID. Paragraph boundaries keep numbered procedures together.</p>
+<h3 id="Generation">Generation<a class="anchor-link" href="#Generation">¶</a></h3><h4 id="Chunking">Chunking<a class="anchor-link" href="#Chunking">¶</a></h4><p>Each article is split at paragraph breaks into excerpts of up to about 6,000 characters, with the source filename and an excerpt ID. Paragraph boundaries keep numbered procedures intact.</p>
 </div>
 </div>
 </div>
@@ -9472,13 +9381,13 @@ aks: 97 chunks | Target: 95 pairs
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ba235e48">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0befdc71">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Exact-prompt-template,-automatic-checks-and-Ollama-generation">Exact prompt template, automatic checks and Ollama generation<a class="anchor-link" href="#Exact-prompt-template,-automatic-checks-and-Ollama-generation">¶</a></h4><p>The template asks for customer questions and 3–6 plain-text steps supported only by the excerpt. The full run requests about 40% more candidates than the target (the code asks for up to 6 pairs per excerpt, <code>PILOT_PAIRS</code>; the constant <code>MAX_PAIRS_PER_CHUNK = 10</code> is not used) to allow for rejection. <a href="https://docs.ollama.com/api/generate">Ollama generation API</a></p>
+<h4 id="Prompt-template,-automatic-checks-and-Ollama-generation">Prompt template, automatic checks and Ollama generation<a class="anchor-link" href="#Prompt-template,-automatic-checks-and-Ollama-generation">¶</a></h4><p>The template asks for customer questions and 3 to 6 plain-text steps supported only by the excerpt. Each excerpt is asked for up to 6 pairs (<code>PILOT_PAIRS</code>; <code>MAX_PAIRS_PER_CHUNK</code> is unused), about 40% more candidates than the target, to allow for rejections.</p>
 </div>
 </div>
 </div>
@@ -9837,15 +9746,13 @@ END SOURCE
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02369526">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7ab7086a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Generation-inferences">Generation inferences<a class="anchor-link" href="#Generation-inferences">¶</a></h4><p><strong>Prompt iterations.</strong> The v2 pilot produced 0 of 12 usable pairs: excerpts split mid-procedure and answers pointed to "Step 3" or the article. v3 combined paragraph-based excerpts, a stricter prompt and automatic checks. Its pilot auto-rejected 16 of 23 pairs, and all 7 that passed were usable. That was enough evidence to run the full generation with this prompt unchanged.</p>
-<p><strong>Volume.</strong> The 218 cleaned articles split into 492 excerpts (mean 4,580 characters). Generation used Ollama <code>gemma4:26b</code> with seed 44:</p>
-<table>
+<h4 id="Generation-inferences">Generation inferences<a class="anchor-link" href="#Generation-inferences">¶</a></h4><table>
 <thead>
 <tr>
 <th>Run</th>
@@ -9857,30 +9764,30 @@ END SOURCE
 </thead>
 <tbody>
 <tr>
-<td>Full (v4), balanced per topic</td>
+<td>Full, balanced per topic</td>
 <td>196</td>
 <td>664</td>
 <td>396</td>
 <td>59.6%</td>
 </tr>
 <tr>
-<td>Top-up (v5), unused excerpts only</td>
+<td>Top-up, unused excerpts</td>
 <td>28</td>
 <td>94</td>
 <td>59</td>
 <td>62.8%</td>
 </tr>
 <tr>
-<td><strong>Total</strong></td>
-<td><strong>224</strong></td>
-<td><strong>758</strong></td>
-<td><strong>455</strong></td>
-<td><strong>60.0%</strong></td>
+<td>Total</td>
+<td>224</td>
+<td>758</td>
+<td>455</td>
+<td>60.0%</td>
 </tr>
 </tbody>
 </table>
-<p>Passing yield was 2.0 pairs per excerpt, below the 2.7 assumed when the targets were set. That shortfall is why the top-up run was needed.</p>
-<p><strong>Why pairs were auto-rejected</strong> (first failing check, 303 pairs):</p>
+<p>The yield was 2.0 passing pairs per excerpt against the 2.7 estimated from the pilot, which is why the top-up run was needed.</p>
+<p>First failing check of the 303 rejected pairs:</p>
 <table>
 <thead>
 <tr>
@@ -9891,7 +9798,7 @@ END SOURCE
 </thead>
 <tbody>
 <tr>
-<td>Only one step (need 2–6)</td>
+<td>Only one step (2 to 6 required)</td>
 <td>156</td>
 <td>51%</td>
 </tr>
@@ -9916,55 +9823,53 @@ END SOURCE
 <td>5%</td>
 </tr>
 <tr>
-<td>Step ends with a colon (command missing) / markdown</td>
+<td>Dangling colon or markdown</td>
 <td>3</td>
 <td>1%</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Inferences</strong></p>
 <ul>
-<li><strong>Format, not content, is the generator's main weakness.</strong> 70% of rejections broke the length rule: a single-fact answer, or a long procedure copied whole. Only 5% were grounding failures. The prompt states "3 to 6 steps", but a 26B model does not follow it reliably, so code checks are needed in addition to the prompt.</li>
-<li><strong>The model copies the article's own cross-references</strong> ("see Step 3", "follow the steps in the next section") despite an explicit rule against them. These would teach the fine-tuned model to cite steps that do not exist in its own answer.</li>
-<li><strong>Most of the 16 "not in source" rejections are corrupted copies of real commands,</strong> not invented ones. Examples: <code>--resource-lagroup</code>, <code>--boot-diagnments-storage</code>, <code>--resource-output-group</code>. The model garbles long tokens when copying them. A pair with a broken command would be harmful in a support answer, so the exact-token check is the most valuable filter even though it fires rarely.</li>
-<li><strong>A few rejections are false positives.</strong> Hyphenated words such as <code>-running</code> and <code>-clicking</code> are read as flags. This only costs a few candidates and never lets a bad pair through, so the check was left strict.</li>
+<li><strong>Format compliance, not grounding, is the generator's main weakness.</strong> 70% of rejections broke the length rule: a single-fact answer, or a whole procedure copied. The prompt asks for 3 to 6 steps, but a 26B model does not follow this reliably, so programmatic validation is required.</li>
+<li><strong>Cross-references leak from the source.</strong> The model copies the article's own references ("see Step 3") despite an explicit rule; such pairs would teach the fine-tuned model to cite steps that do not exist.</li>
+<li><strong>Grounding failures are mostly corrupted copies.</strong> Most of the 16 "not in source" rejections are garbled real commands (<code>--resource-lagroup</code>, <code>--boot-diagnments-storage</code>). The exact-token check fires rarely but blocks the most harmful errors.</li>
+<li><strong>False positives are acceptable.</strong> Hyphenated words such as <code>-running</code> are read as flags; this costs a few candidates but never lets a bad pair through, so the check stays strict.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a77f8b1f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a4fe4774">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Filtering-&amp;-split">Filtering &amp; split<a class="anchor-link" href="#Filtering-&amp;-split">¶</a></h3><h4 id="Validate,-deduplicate,-and-review-grounding">Validate, deduplicate, and review grounding<a class="anchor-link" href="#Validate,-deduplicate,-and-review-grounding">¶</a></h4><p>The pipeline checks that both fields contain text, checks that the answer starts with a numbered step, and removes repeated instructions. The candidate rows carry source information for manual review.</p>
+<h3 id="Filtering-and-split">Filtering and split<a class="anchor-link" href="#Filtering-and-split">¶</a></h3><h4 id="Validation-and-grounding-review">Validation and grounding review<a class="anchor-link" href="#Validation-and-grounding-review">¶</a></h4><p>The pipeline checks that both fields are non-empty and that the answer starts with a numbered step, removes repeated instructions, and keeps the source excerpt ID of every candidate for the manual review.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8ee89703">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5a204f8c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Each candidate was reviewed against its original excerpt, looked up by its identifier with this expression:</p>
+<p>Each candidate was reviewed against its source excerpt, retrieved by its ID:</p>
 <p><code>next(c["text"] for c in chunks if c["id"] == "&lt;chunk_id&gt;")</code></p>
 <p>A candidate was approved only when every step was supported by the excerpt. AKS and Azure CLI commands were checked for exact arguments and prerequisites; incomplete or repeated answers and close paraphrases of the fixed evaluation prompts were rejected.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=590584b8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2e1a8564">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Export-and-report-the-split">Export and report the split<a class="anchor-link" href="#Export-and-report-the-split">¶</a></h4><p>The <code>finalize</code> mode ran after the full and top-up candidates were reviewed and merged into <code>outputs/b1_candidates_reviewed.jsonl</code>. The target is about 375 accepted pairs (350–450), with about 40% VM, 35% networking, and 25% AKS. The notebook reports the actual balance and creates an 80/20 train/evaluation split using seed 44. The split is by source article within each topic, so no article appears in both sets.</p>
-<p>The submission JSONL and split files contain only <code>instruction</code> and <code>response</code>. The notebook prints five reviewed pairs and reports mean tokens per pair when the Qwen3 tokenizer is available locally.</p>
+<h4 id="Export-and-split">Export and split<a class="anchor-link" href="#Export-and-split">¶</a></h4><p><code>finalize</code> reads the reviewed candidates, checks the size (target about 375, accepted range 350 to 450) and the topic balance (about 40% VM, 35% networking, 25% AKS), and writes an 80/20 train/eval split with seed 44, grouped by source article so that no article is in both sets. The exported JSONL holds only <code>instruction</code> and <code>response</code>. The cell prints five reviewed pairs and the mean tokens per pair.</p>
 </div>
 </div>
 </div>
@@ -10009,7 +9914,7 @@ END SOURCE
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">MIN_PAIRS</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">MAX_PAIRS</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"Approve </span><span class="si">{</span><span class="n">MIN_PAIRS</span><span class="si">}</span><span class="s2">–</span><span class="si">{</span><span class="n">MAX_PAIRS</span><span class="si">}</span><span class="s2"> pairs. Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+            <span class="sa">f</span><span class="s2">"Approve </span><span class="si">{</span><span class="n">MIN_PAIRS</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">MAX_PAIRS</span><span class="si">}</span><span class="s2"> pairs. Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
     <span class="c1"># Split by article within each topic: whole articles go to eval until</span>
     <span class="c1"># it holds about 20% of the topic's pairs, so no article is in both sets.</span>
@@ -10105,19 +10010,13 @@ Five reviewed samples:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b81df588">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=557e6736">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Filtering-and-split-inferences">Filtering and split inferences<a class="anchor-link" href="#Filtering-and-split-inferences">¶</a></h4><p><strong>Review method.</strong> All 455 candidates that passed the checks were reviewed against their exact source excerpt:</p>
-<ul>
-<li><strong>First pass, AI-assisted:</strong> parallel Claude review agents applied written criteria: grounding, conditions kept with their steps, question matching its answer, Tier-1 relevance, near-duplicates and eval-prompt paraphrases.</li>
-<li><strong>Second pass, human:</strong> the team spot-checked the review sheets (<code>outputs/b1_review_sheet.csv</code>, <code>outputs/b1_review_sheet_topup.csv</code>), which keep the verdict, reason, final text and original text for every candidate.</li>
-<li><strong>Re-check of fixes:</strong> every fixed pair went through the automatic checks again. Five that failed were turned into rejections.</li>
-<li><strong>One manual rejection of a correct-looking fix:</strong> the source article itself runs <code>az ad app credential list --id "SP_ID"</code>, which is missing the <code>$</code>. The reviewer's <code>$SP_ID</code> is right in shell terms but does not appear in the source, and the grounding rule wins over the reviewer's own knowledge.</li>
-</ul>
+<h4 id="Filtering-and-split-inferences">Filtering and split inferences<a class="anchor-link" href="#Filtering-and-split-inferences">¶</a></h4><p><strong>Review method.</strong> All 455 candidates that passed the checks were reviewed against their source excerpt: a first pass by AI review agents applying written criteria (grounding, conditions kept with their steps, question matching the answer, Tier-1 relevance, near-duplicates, eval-prompt paraphrases), then a human spot-check of the review sheets. Every fixed pair was re-run through the automatic checks, and the 5 that failed became rejections. One correct-looking fix was also rejected: the source runs <code>az ad app credential list --id "SP_ID"</code>, and the reviewer's <code>$SP_ID</code> does not appear in it. The grounding rule overrides the reviewer's own knowledge.</p>
 <table>
 <thead>
 <tr>
@@ -10147,52 +10046,38 @@ Five reviewed samples:
 <td>77</td>
 </tr>
 <tr>
-<td><strong>Kept</strong></td>
-<td><strong>330</strong></td>
-<td><strong>48</strong></td>
-<td><strong>378 (83.1%)</strong></td>
+<td>Kept</td>
+<td>330</td>
+<td>48</td>
+<td>378 (83.1%)</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Common reasons for rejection:</strong><ul>
-<li>near-duplicates from the same excerpt;</li>
-<li>vague steps with no action;</li>
-<li>fragments of a longer procedure that are unsafe alone (for example a registry edit without loading the hive, or a script using an undefined <code>$vm</code>);</li>
-<li>commands for the wrong context (an ext4 <code>fsck</code> on an XFS disk);</li>
-<li>definitions that are not troubleshooting.</li>
-</ul>
-</li>
-<li><strong>Common fixes:</strong><ul>
-<li>restoring a dropped "If …" condition;</li>
-<li>removing an unsupported step;</li>
-<li>aligning the question with what the answer fixes;</li>
-<li>repairing a command the generator mistyped back to the source spelling (<code>$SUBSCRIPTON</code> → <code>$SUBSCRIPTION</code>);</li>
-<li>marking example values with "(use your own values)".</li>
-</ul>
-</li>
-<li><strong>Overall yield:</strong> of 758 generated pairs, 378 (49.9%) reached the dataset. Every second generated pair needed to be discarded. Without the review, a fine-tuned support model would learn wrong commands and dropped conditions.</li>
+<li><strong>Rejected:</strong> near-duplicates from one excerpt, steps with no action, fragments unsafe on their own (a registry edit without loading the hive, a script using an undefined <code>$vm</code>), commands for the wrong context (an ext4 <code>fsck</code> on an XFS disk), and definitions that are not troubleshooting.</li>
+<li><strong>Fixed:</strong> restoring a dropped "If ..." condition, removing an unsupported step, aligning the question with the answer, restoring a mistyped variable to the source spelling (<code>$SUBSCRIPTON</code> to <code>$SUBSCRIPTION</code>), and marking example values with "(use your own values)".</li>
+<li><strong>Yield:</strong> 378 of 758 generated pairs (49.9%). Without the review, the fine-tuned model would learn wrong commands and dropped conditions.</li>
 </ul>
 <p><strong>Final dataset</strong></p>
 <table>
 <thead>
 <tr>
-<th></th>
+<th>Property</th>
 <th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Pairs</td>
-<td>378 (accepted range 350–450)</td>
+<td>378 (accepted range 350 to 450)</td>
 </tr>
 <tr>
 <td>Topics</td>
-<td>VM 154 (40.7%) · Networking 129 (34.1%) · AKS 95 (25.1%), on the planned 40/35/25</td>
+<td>VM 154 (40.7%), Networking 129 (34.1%), AKS 95 (25.1%)</td>
 </tr>
 <tr>
 <td>Split (seed 44, by article within each topic)</td>
-<td>Train 302 · Eval 76 (20.1%): VM 31, Networking 26, AKS 19 eval pairs; 32 eval-only articles, 0 articles or excerpts in both sets</td>
+<td>Train 302, Eval 76 (20.1%); eval: VM 31, Networking 26, AKS 19; 32 eval-only articles, none in both sets</td>
 </tr>
 <tr>
 <td>Coverage</td>
@@ -10200,7 +10085,7 @@ Five reviewed samples:
 </tr>
 <tr>
 <td>Steps per answer</td>
-<td>2: 98 · 3: 114 · 4: 82 · 5: 44 · 6: 40</td>
+<td>2: 98, 3: 114, 4: 82, 5: 44, 6: 40</td>
 </tr>
 <tr>
 <td>Answers with a command (az, kubectl, PowerShell, sudo)</td>
@@ -10208,80 +10093,67 @@ Five reviewed samples:
 </tr>
 <tr>
 <td>Qwen3 tokens per pair (instruction + response)</td>
-<td>mean 128.3 · median 113 · p95 240 · max 676 (only the mean is printed above; the others come from the same token counts)</td>
+<td>Mean 128.3, median 113, p95 240, max 676</td>
 </tr>
 <tr>
 <td>Qwen3 tokens per response</td>
-<td>mean 101.0 · max 641</td>
+<td>Mean 101.0, max 641</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Why this size fits the model and GPU.</strong></p>
+<p>Only the mean is printed above; the other statistics come from the same token counts.</p>
+<p><strong>Dataset size justification</strong></p>
 <ul>
-<li><strong>Training budget:</strong> 302 training pairs × ~128 tokens is about 39K tokens per epoch. With an effective batch of 16 (4 × 4 accumulation), that is 19 optimizer steps per epoch, 57 over the 3 epochs planned here. B2 finally trained 8 epochs (152 steps); see B2 for why.</li>
-<li><strong>Model size versus task:</strong> Adapter B trains about 3.2M parameters (LoRA r=16 on <code>q_proj</code>/<code>v_proj</code>). The goal is to teach a response style (short numbered steps instead of the verbose baseline) and domain phrasing, not new facts. A few hundred curated examples is the usual scale for that kind of adaptation: LIMA (Zhou et al., 2023) aligned a 65B model with 1,000 curated pairs.</li>
-<li><strong>Memory:</strong> the longest pair (676 tokens plus the chat template) is under <code>max_length=1024</code>, so nothing is truncated. Short sequences keep a 4-bit 1.7B model with activation checkpointing well inside 8 GB of VRAM.</li>
-<li><strong>Review effort:</strong> more pairs would mean more manual review, and review quality, not generation, is the bottleneck. Half of all generated pairs had to be discarded.</li>
+<li><strong>Compute:</strong> 302 pairs × about 128 tokens is about 39K tokens per epoch, or 19 optimizer steps at an effective batch of 16. B2 trains 8 epochs (152 steps).</li>
+<li><strong>Task:</strong> Adapter B (3.2M trainable parameters) mainly learns a response style and domain phrasing, for which a few hundred curated examples is the usual scale (LIMA aligned a 65B model with 1,000 curated pairs).</li>
+<li><strong>Memory:</strong> the longest pair (676 tokens plus the chat template) is below <code>max_length=1024</code>, so nothing is truncated, and a 4-bit 1.7B model with activation checkpointing stays well inside 8 GB.</li>
+<li><strong>Review effort:</strong> quality control, not generation, is the bottleneck; half of all generated pairs had to be discarded.</li>
 </ul>
-<p><strong>Why the split is by article (v6).</strong> The first finalize used a random 80/20 split by pair, and 58 of its 76 eval pairs came from an excerpt that also gave a training pair (63 shared an article; that first split is kept in <code>archive/b1_random_split/</code>). Two questions about the same procedure in train and eval would make eval loss and ROUGE look better than on new material. v6 assigns whole articles, per topic, to the eval set until it holds about 20% of that topic's pairs. Result: the same 302/76 sizes and topic balance, with no article in both sets. B3 eval scores therefore measure generalization to unseen Microsoft Learn articles within the same three topics. The random split is kept in <code>archive/b1_random_split/</code> for reference.</p>
-<p><strong>Limitations to keep in mind for B3</strong></p>
+<p><strong>Article-level split.</strong> A random 80/20 split put 58 of the 76 eval pairs next to a training pair from the same excerpt, which inflates eval loss and ROUGE. Assigning whole articles to the eval set, per topic, keeps the 302/76 sizes and the topic balance with no shared article, so B3 measures generalisation to unseen articles within the domain.</p>
+<p><strong>Limitations</strong></p>
 <ul>
-<li><strong>Eval articles are unseen, but the topics are not.</strong> Articles in the same area (for example two RDP articles) share vocabulary and some steps, so this is in-domain generalization, not out-of-domain. The 3 fixed evaluation prompts are not in the dataset (paraphrases were filtered), so they remain a separate held-out check.</li>
-<li><strong>Some answers are complete but shallow.</strong> In the printed samples, the NSG answer stops at "select Networking" and doesn't say which rule to look for. The load-balancer answer turns the article's interpretation notes into steps 2–4. Review removed wrong content, but not every thin or descriptive step. A final spot-check of 10 random pairs found the same kinds of weakness in 5 of them: steps that state a fact instead of an action ("A value of LocalUser indicates…"), an answer that only adds <code>--debug</code> to a failing command, a 60-word step, and "delete the Deny rule" offered as the fix for a blocked health probe. 7 of 378 answers also add "(use your own values)", which is not in the source. These pairs stayed in the training data, which was fixed before this review.</li>
-<li><strong>One generator and one source family.</strong> All pairs come from <code>gemma4:26b</code> and Microsoft Learn, so phrasing is less varied than real customer tickets.</li>
+<li><strong>In-domain evaluation:</strong> related articles (for example two RDP articles) share vocabulary and steps. The 3 fixed prompts are not in the dataset, because paraphrases were filtered.</li>
+<li><strong>Thin answers:</strong> a spot-check of 10 random pairs found weaknesses in 5: steps that state a fact instead of an action ("A value of LocalUser indicates..."), an answer that only adds <code>--debug</code>, a 60-word step, and "delete the Deny rule" as the fix for a blocked health probe. 7 of 378 answers add "(use your own values)", which is not in the source. These pairs remained in the training data.</li>
+<li><strong>Single generator and source:</strong> all pairs come from <code>gemma4:26b</code> and Microsoft Learn, so the phrasing is less varied than real customer tickets.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0ebfd384">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c6d7e3f8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<blockquote>
-<p><strong>Source:</strong> <code>part_b2_member3_v4.ipynb</code>, run on 5 Dec 2026 on the RTX 4070 Laptop GPU. Code cells and outputs are copied unchanged from that run. This notebook covers both B2 and B3.</p>
-</blockquote>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ec70bee5">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-B2-+-B3-%E2%80%94-QLoRA-Fine-Tuning-(Adapter-B)-and-Evaluation-(Member-3)-%C2%B7-v4">Part B2 + B3 — QLoRA Fine-Tuning (Adapter B) and Evaluation (Member 3) · v4<a class="anchor-link" href="#Part-B2-+-B3-%E2%80%94-QLoRA-Fine-Tuning-(Adapter-B)-and-Evaluation-(Member-3)-%C2%B7-v4">¶</a></h2><p><strong>Assignment 1B · Variant 2 — Azure Compute &amp; Connectivity Support (VMs, Networking, AKS)</strong></p>
-<table>
+<h2 id="B2.-QLoRA-fine-tuning-with-Adapter-B">B2. QLoRA fine-tuning with Adapter B<a class="anchor-link" href="#B2.-QLoRA-fine-tuning-with-Adapter-B">¶</a></h2><table>
 <thead>
 <tr>
 <th>Setting</th>
 <th>Value</th>
-<th>Why</th>
+<th>Reason</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Base model</td>
 <td><code>Qwen/Qwen3-1.7B</code>, 4-bit NF4 (bitsandbytes)</td>
-<td>QLoRA: frozen 4-bit base fits training in 8 GB VRAM</td>
+<td>QLoRA: the frozen 4-bit base makes training fit in 8 GB</td>
 </tr>
 <tr>
 <td>Adapter</td>
-<td>B — LoRA r=16, alpha=32, <code>q_proj</code> + <code>v_proj</code> (peft)</td>
-<td>Balanced quality/cost option from the assignment table</td>
+<td>B: LoRA r = 16, alpha = 32, <code>q_proj</code> + <code>v_proj</code> (peft)</td>
+<td>Balanced quality and cost option from the spec</td>
 </tr>
 <tr>
 <td>Trainer</td>
 <td>TRL <code>SFTTrainer</code></td>
-<td>Built on <code>transformers.Trainer</code>; adds prompt/completion handling and completion-only loss. The QLoRA work itself is done by transformers + peft + bitsandbytes, as the spec requires.</td>
+<td>Built on <code>transformers.Trainer</code>; adds prompt/completion handling and completion-only loss. Quantization and LoRA use transformers, peft and bitsandbytes, as the spec requires</td>
 </tr>
 <tr>
 <td>Data</td>
-<td><code>outputs/b1_train.jsonl</code> / <code>outputs/b1_eval.jsonl</code></td>
-<td>The 80/20 split made once in Part B1 (seed 44), by source article: 302 train / 76 eval pairs, no article in both</td>
+<td>B1 split: 302 train, 76 eval</td>
+<td>No source article in both sets</td>
 </tr>
 <tr>
 <td>Prompt format</td>
@@ -10300,10 +10172,8 @@ Five reviewed samples:
 </tr>
 </tbody>
 </table>
-<p><strong>Changes in v3, after run 1</strong> (v2: 3 epochs, 57 steps, train loss 3.16 → 1.68, eval loss 2.01 → 1.89): the run 1 adapter learned the numbered plain-text format but wrote generic steps that repeated (see <code>archive/b2_run1/</code>). The loss was still high and the learning rate had decayed to zero, which points to undertraining, so v3 trains for 8 epochs (152 steps). It also saves the adapter after every epoch, so an earlier epoch can be evaluated without retraining if eval loss shows overfitting. Adapter B, the learning rate and the B3 decoding are unchanged.</p>
-<p><strong>Changes in v4, after v3 and a learning-rate sweep:</strong> v3 (8 epochs, lr 2e-4) still repeated steps: 25% of its answers on the 76 eval questions ran to the 300-token limit. <code>b2_sweep.py</code> trained Adapter B at lr 5e-4 and 1e-3 (batch 16) and at lr 5e-4 with batch 4, and <code>b2_score_eval.py</code> scored every config and the base model on all 76 eval pairs (<code>outputs/b2_eval_summary.csv</code>). All adapters beat the base model on ROUGE-L (0.197–0.207 vs 0.141, Wilcoxon p &lt; 0.001) and did not differ from each other (p ≥ 0.35). lr 5e-4 at batch 16 had the fewest repeated lines (0.25 per answer vs 2.33 for v3) and overfit less than lr 1e-3 (final eval loss 2.10 vs 2.49), so v4 changes only the learning rate to 5e-4. Adapter B, the epochs, the batch and the B3 decoding are unchanged. v3 and its outputs are in <code>archive/b2_v3/</code>.</p>
-<p><strong>Dry-run mode:</strong> while the B1 split files don't exist yet, this notebook trains 5 steps on 3 verified sample pairs and saves to <code>outputs/adapter_b_dryrun/</code>. It tests the whole pipeline. This run used the finalised B1 split (→ <code>outputs/adapter_b/</code>).</p>
-<p>Code follows the Google Python Style Guide.</p>
+<p><strong>Training iterations.</strong> The first run (3 epochs, lr 2e-4) learned the format but wrote generic, repeating steps; its loss was still high when the learning rate had decayed to zero, which points to undertraining. The second run trained 8 epochs and saved an adapter per epoch, but 25% of its eval answers still looped to the token limit. A learning-rate sweep (5e-4 and 1e-3 at batch 16, 5e-4 at batch 4), scored on all 76 eval pairs, selected lr 5e-4 at batch 16. All adapters beat the base model on ROUGE-L (0.197 to 0.207 vs 0.141, Wilcoxon p &lt; 0.001) and did not differ from each other (p ≥ 0.35), but 5e-4 had the fewest repeated lines (0.25 per answer vs 2.33) and overfit less than 1e-3 (final eval loss 2.10 vs 2.49). The run below uses that configuration.</p>
+<p>A dry-run mode (5 steps on 3 sample pairs when the B1 split is missing) only tests the pipeline; this run used the real split.</p>
 </div>
 </div>
 </div>
@@ -11171,13 +11041,13 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1f814d19">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d770ff0a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="B2-inferences">B2 inferences<a class="anchor-link" href="#B2-inferences">¶</a></h4><p><strong>Training run (v4).</strong> 302 pairs, 8 epochs, 152 optimizer steps, learning rate 5e-4 with cosine decay. Training took 7.4 min with a peak of 5.72 GB VRAM. Adapter B trains 3,211,264 parameters, 0.19% of the 1.72B in the model. The 4-bit base needs only 2.05 GB after loading; activations and optimizer state fill the rest.</p>
+<h4 id="B2-inferences">B2 inferences<a class="anchor-link" href="#B2-inferences">¶</a></h4><p><strong>Run summary.</strong> 302 pairs, 8 epochs, 152 optimizer steps, lr 5e-4 with cosine decay and 10 warm-up steps. Training took 7.4 min at 5.72 GB peak VRAM; the 4-bit base needs only 2.05 GB after loading, and activations and optimizer state take the rest. Adapter B trains 3,211,264 parameters, 0.19% of the 1.72B.</p>
 <table>
 <thead>
 <tr>
@@ -11217,8 +11087,7 @@ Loss on 37 of 82 tokens:
 </tr>
 </tbody>
 </table>
-<p>The summary table above labels 1.401 "Final training loss": it is transformers' <code>training_loss</code>, the mean over all 152 steps. The loss at the end of training is 1.076 (epoch 8 in this table and the curve).</p>
-<p><strong>How we got here: three runs of the same Adapter B.</strong></p>
+<p>The "Final training loss" of 1.401 in the summary table is <code>training_loss</code>, the mean over all 152 steps; the loss at the end of training is 1.076.</p>
 <table>
 <thead>
 <tr>
@@ -11232,15 +11101,15 @@ Loss on 37 of 82 tokens:
 </thead>
 <tbody>
 <tr>
-<td>Run 1 (<code>archive/b2_run1/</code>)</td>
+<td>First run</td>
 <td>2e-4</td>
 <td>3 (57)</td>
 <td>1.68</td>
 <td>1.89</td>
-<td>not measured; all 3 fixed-prompt answers looped</td>
+<td>All 3 fixed-prompt answers looped</td>
 </tr>
 <tr>
-<td>v3 (<code>archive/b2_v3/</code>)</td>
+<td>Second run</td>
 <td>2e-4</td>
 <td>8 (152)</td>
 <td>1.54</td>
@@ -11248,7 +11117,7 @@ Loss on 37 of 82 tokens:
 <td>25%</td>
 </tr>
 <tr>
-<td><strong>v4 (this run)</strong></td>
+<td><strong>Final run</strong></td>
 <td><strong>5e-4</strong></td>
 <td>8 (152)</td>
 <td>1.08</td>
@@ -11258,24 +11127,43 @@ Loss on 37 of 82 tokens:
 </tbody>
 </table>
 <ul>
-<li><strong>Run 1 and v3 were undertrained, not context-limited.</strong> At 2e-4 the train loss stayed above 1.5 and greedy answers repeated the same step until the token limit. The longest example is 688 tokens, well inside <code>max_length=1024</code>, so truncation was not the cause.</li>
-<li><strong>The learning rate was chosen by measurement on the eval split only.</strong> <code>b2_sweep.py</code> trained lr 5e-4 and 1e-3 (batch 16) and 5e-4 with batch 4; <code>b2_score_eval.py</code> scored every config and the base model on all 76 eval pairs. ROUGE-L did not separate the adapters (0.197–0.207, Wilcoxon p ≥ 0.35). lr 5e-4 at batch 16 had the fewest repeated lines and less overfitting than 1e-3 (final eval loss 2.10 vs 2.49), and it changes only one setting from v3. The 3 fixed B3 prompts were never used for this choice. Retraining the same configuration for v4 gave slightly different scores from the sweep run (ROUGE-L 0.203 vs 0.197, repeated lines 0.41 vs 0.25 per answer), because 4-bit GPU training is not bit-exact between runs; the conclusion is the same. Because the same 76 eval questions chose the learning rate and are reported in B3, the B3 scores of the chosen adapter are slightly optimistic. A separate validation split would remove this bias; with 378 pairs we kept all 76 for evaluation, and the learning rates differed little (ROUGE-L 0.197–0.207), so the bias is small.</li>
-<li><strong>The adapter overfits after epoch 2.</strong> Eval loss is lowest at epoch 2 (1.852) and rises to 2.107 while train loss keeps falling. The adapter memorises the phrasing of the training answers, so it becomes confident on wording that the unseen articles do not use.</li>
-<li><strong>Eval loss and answer quality disagree.</strong> v3 had the lower final eval loss (1.88) but looped in a quarter of its answers; v4 has the higher eval loss (2.11) but stops cleanly. Eval loss measures how likely the reference tokens are; it does not measure whether greedy decoding stops. For a support tool that must give a short answer, the generation metrics were the deciding criterion. We kept the epoch-8 adapter because that is what the sweep scored; the epoch-2 adapter (<code>outputs/b2_checkpoints/checkpoint-38</code>) is evaluated in the B3 addition at the end of Part B: the same ROUGE-L (p = 0.58), but 26% of its answers hit the token limit against 2.6%, so the epoch-8 choice stands.</li>
-<li><strong>Every run reaches the same floor: best eval loss ≈ 1.85.</strong> Three learning rates and two batch sizes gave best eval losses between 1.842 and 1.857 (per-epoch losses in <code>outputs/b2_sweep/*/checkpoints/*/trainer_state.json</code> and <code>archive/b2_v3/</code>). More training only lowers the train loss. With only 302 training pairs, the most likely cause is overfitting: once the adapter has learned the answer format (eval loss lowest at epoch 2), further training fits the wording of the training answers. The small adapter may add to this: rank-16 updates on <code>q_proj</code> and <code>v_proj</code> only (0.19% of the parameters) store little new content, as Biderman et al. (2024), "LoRA Learns Less and Forgets Less", report for low-rank adapters. We trained only Adapter B, the team's choice among the spec's three, so the two causes cannot be separated here; Adapter C (r = 32, adding <code>o_proj</code>) or more data would be the next experiment.</li>
-<li><strong>The 8 GB budget held with room to spare.</strong> Peak 5.72 GB (printed by <code>b2_sweep.py</code> and this notebook) was the same in every run, because memory depends on sequence length and batch size, not on the learning rate or epochs. A batch of 8 or longer sequences would still fit.</li>
+<li><strong>Undertraining, not context length, caused the early loops.</strong> At 2e-4 the train loss stayed above 1.5 and greedy decoding repeated steps until the limit. The longest example is 688 tokens, well inside <code>max_length=1024</code>.</li>
+<li><strong>Overfitting after epoch 2.</strong> Eval loss is lowest at epoch 2 (1.852) and rises to 2.107 while train loss keeps falling: the adapter memorises the phrasing of the training answers.</li>
+<li><strong>Eval loss and generation quality disagree.</strong> The second run had a lower final eval loss (1.88) but looped in a quarter of its answers; the final run ends at 2.11 but stops cleanly. Eval loss measures the likelihood of the reference tokens, not whether greedy decoding terminates, so generation metrics decided the choice. B3 evaluates the epoch-2 checkpoint directly.</li>
+<li><strong>Every run reaches the same floor.</strong> Three learning rates and two batch sizes gave a best eval loss of 1.842 to 1.857. With 302 pairs the most likely cause is overfitting once the format is learned; low-rank updates on <code>q_proj</code> and <code>v_proj</code> only may add to it (Biderman et al., 2024, "LoRA Learns Less and Forgets Less"). Adapter C (r = 32 with <code>o_proj</code>) or more data would separate the two causes.</li>
+<li><strong>Selection bias is small.</strong> The same 76 eval questions chose the learning rate and are reported in B3, so the B3 scores are slightly optimistic; the learning rates differed little (ROUGE-L 0.197 to 0.207). Retraining the chosen configuration gave ROUGE-L 0.203 against 0.197 in the sweep, because 4-bit GPU training is not bit-exact.</li>
+<li><strong>Memory.</strong> The 5.72 GB peak was the same in every run: it depends on sequence length and batch size, not on learning rate or epochs.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5eee9442">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c4c2b4bb">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="5.-Part-B3-%E2%80%94-Adapter-vs-baseline-on-the-same-3-prompts">5. Part B3 — Adapter vs baseline on the same 3 prompts<a class="anchor-link" href="#5.-Part-B3-%E2%80%94-Adapter-vs-baseline-on-the-same-3-prompts">¶</a></h3><p>The adapter is loaded on a <strong>bfloat16</strong> base, the same precision as the Part A2 baseline, so the comparison measures only the adapter's effect. Prompts are read from <code>outputs/baseline_outputs.csv</code>, so they are exactly the A2 prompts.</p>
+<h4 id="Justification-of-the-training-hyperparameters">Justification of the training hyperparameters<a class="anchor-link" href="#Justification-of-the-training-hyperparameters">¶</a></h4><ul>
+<li><strong>Learning rate 5e-4, cosine schedule:</strong> 2e-4 is the usual QLoRA default for 1B to 7B models, but Adapter B (0.19% of the parameters, two projections) was still undertrained at 2e-4 after 152 steps. The sweep selected 5e-4; cosine decay stabilises the final steps.</li>
+<li><strong>Effective batch size 16</strong> (4 × 4 gradient accumulation): smoother gradients on a small dataset while each step fits in 8 GB.</li>
+<li><strong>8 epochs (152 steps):</strong> 3 epochs left the adapter undertrained. Per-epoch eval loss and saved checkpoints allow an earlier epoch to be chosen.</li>
+<li><strong>10 warm-up steps</strong> (about 7%): small first updates while the adapter starts from zero.</li>
+<li><strong>Max sequence length 1,024:</strong> covers the longest pair (676 tokens before the chat template) with a wide margin.</li>
+<li><strong>Paged 8-bit AdamW and activation checkpointing:</strong> reduce optimizer and activation memory so QLoRA fits on an 8 GB GPU.</li>
+<li><strong>LoRA dropout 0.05:</strong> light regularisation for a small dataset.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c51131a7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="B3.-Evaluation:-adapter-vs-baseline">B3. Evaluation: adapter vs baseline<a class="anchor-link" href="#B3.-Evaluation:-adapter-vs-baseline">¶</a></h2><h3 id="B3.1-Side-by-side-on-the-3-fixed-prompts">B3.1 Side-by-side on the 3 fixed prompts<a class="anchor-link" href="#B3.1-Side-by-side-on-the-3-fixed-prompts">¶</a></h3><p>The adapter runs on a bf16 base, the same precision as the A2 baseline, with identical decoding (greedy, <code>max_new_tokens=300</code>, no system prompt), so differences come only from the adapter. The prompts are read from the saved A2 baseline.</p>
 </div>
 </div>
 </div>
@@ -11536,13 +11424,13 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=34405ac3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ee70360d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="6.-Part-B3-%E2%80%94-Adapter-vs-baseline-on-all-76-eval-pairs">6. Part B3 — Adapter vs baseline on all 76 eval pairs<a class="anchor-link" href="#6.-Part-B3-%E2%80%94-Adapter-vs-baseline-on-all-76-eval-pairs">¶</a></h3><p>The 3 fixed prompts show the change qualitatively. For a measurement, the v4 adapter answers every eval question (articles never seen in training) with the same greedy settings, and each answer is scored with ROUGE-L against the reviewed reference. The base model and the sweep adapters were scored the same way by <code>b2_score_eval.py</code>; their rows are read from <code>outputs/b2_eval_scores.csv</code> so the base model's 76 long answers are not generated again.</p>
+<h3 id="B3.2-All-76-eval-pairs">B3.2 All 76 eval pairs<a class="anchor-link" href="#B3.2-All-76-eval-pairs">¶</a></h3><p>The adapter answers every eval question (articles unseen in training) with the same settings, and each answer is scored by ROUGE-L against the reviewed reference. The base-model and sweep rows come from the sweep scoring, so the 76 long base answers are not generated again.</p>
 </div>
 </div>
 </div>
@@ -11693,122 +11581,13 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cdbab071">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3fdd3a87">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="B3-inferences">B3 inferences<a class="anchor-link" href="#B3-inferences">¶</a></h4><p><strong>Side by side on the 3 fixed prompts</strong> (same greedy decoding, <code>max_new_tokens=300</code>, no system prompt):</p>
-<table>
-<thead>
-<tr>
-<th>Prompt</th>
-<th>Baseline</th>
-<th>Adapter B v4</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1. RDP internal error</td>
-<td>300 tokens, cut off; headings, bold, emojis, portal walkthrough</td>
-<td>49 tokens, 3 steps: private IP, NSG, firewall rule for RDP</td>
-</tr>
-<tr>
-<td>2. VNet peering</td>
-<td>300 tokens, cut off; generic portal checklist</td>
-<td>103 tokens, 7 steps: peering in both VNets, NSG outbound/inbound, port</td>
-</tr>
-<tr>
-<td>3. ImagePullBackOff from ACR</td>
-<td>300 tokens, cut off; pull-secret procedure through the portal</td>
-<td>71 tokens, 4 steps, all "add the registry to trusted registries"</td>
-</tr>
-</tbody>
-</table>
-<p><strong>On all 76 eval questions</strong> (articles never seen in training):</p>
-<table>
-<thead>
-<tr>
-<th>Model</th>
-<th>ROUGE-L</th>
-<th>Tokens</th>
-<th>Steps</th>
-<th>Repeated lines</th>
-<th>At 300-token limit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Base</td>
-<td>0.141</td>
-<td>300</td>
-<td>21.3</td>
-<td>6.40</td>
-<td>100%</td>
-</tr>
-<tr>
-<td>Adapter B v4</td>
-<td><strong>0.203</strong></td>
-<td>94</td>
-<td>4.5</td>
-<td>0.41</td>
-<td>2.6%</td>
-</tr>
-</tbody>
-</table>
-<p>v4 scores higher than the base model on 62 of 76 questions (Wilcoxon signed-rank p = 1.6 × 10⁻⁸). By topic, ROUGE-L is AKS 0.233, networking 0.197 and VM 0.191. These statistics are computed from the per-answer scores in <code>outputs/b3_eval_scores_v4.csv</code> and the base rows of <code>outputs/b2_eval_scores.csv</code>; each pair's topic comes from <code>outputs/b1_candidates_reviewed.jsonl</code>.</p>
-<p><strong>What improved</strong></p>
-<ul>
-<li><strong>Format and length: the main gain.</strong> 88% of v4 answers have 2–6 numbered steps (base: 0%), none contain markdown, headings or emojis (base: 100%), and the mean answer is 94 tokens instead of 300+. This is exactly the Tier-1 response style the dataset teaches. The base model never finished an answer within 300 tokens.</li>
-<li><strong>Domain terminology.</strong> Answers use the right Azure objects and tools: NSG, effective routes, private DNS zone links, authorized IP ranges, <code>az provider show ... --query "registrationState"</code>, <code>$SUBSCRIPTION</code>-style variables as in the Learn articles.</li>
-<li><strong>Some answers are close to the reference.</strong> For "add my client IP to the AKS authorized IP ranges in the portal" (ROUGE-L 0.41), v4 gives a correct portal path: cluster → Networking → add IP range → Save. For "is Microsoft.Network registered", step 1 is the exact <code>az provider show</code> command from the source.</li>
-</ul>
-<p><strong>What did not improve or got worse</strong></p>
-<ul>
-<li><strong>Correctness: hallucinations remain, and are harder to spot.</strong> The base model is verbose but mostly generic; v4 is short and confident, which makes its mistakes look authoritative:<ul>
-<li>prompt 3: "add the registry to the list of trusted registries" is not an AKS fix. The real steps (<code>az aks check-acr</code>, <code>az aks update --attach-acr</code>, checking the image name and tag) are missing;</li>
-<li>prompt 2: steps 5–6 ("the source VM is on the destination virtual network") contradict the question, and 7 steps exceed the 6-step format;</li>
-<li>even a high-scoring command answer (ROUGE-L 0.39) uses <code>az network private-dns link delete --resource-name</code>, but the real command is <code>az network private-dns link vnet delete</code> and has no <code>--resource-name</code> parameter.</li>
-</ul>
-</li>
-<li><strong>Completeness got worse.</strong> The base model's long answers mention more of the right checks (NSG, port 3389, guest firewall, pull secrets) before being cut off. v4's 3-step RDP answer misses the causes the Learn article lists for an internal error, such as port 3389 being used by another process or the RDP certificate and TLS settings.</li>
-<li><strong>Over-generalised format.</strong> The warm-up prompt "Hello" got a two-step curl answer. The adapter has learned "always answer in numbered steps", even when no troubleshooting is asked for.</li>
-<li><strong>Some loops remain.</strong> 2 of 76 answers still hit the 300-token limit (for example, "Check the number of disks in the …" repeated with a different volume each line), and 8 answers repeat at least one line.</li>
-</ul>
-<p><strong>Why: format is learned, facts are not.</strong> ROUGE-L of 0.20 means most of the reference wording is still missing; the gain over the base comes largely from shorter, step-shaped answers rather than from matching content. This agrees with the B2 finding that eval loss stops at ≈1.85 for every learning rate: Adapter B learned the style of 302 answers but not the specific commands of articles it never saw.</p>
-<p><strong>Throughput.</strong> The adapter ran at 15.7–16.5 tok/s against 15.4–20.9 tok/s for the baseline. The unmerged LoRA layers add two small matrix multiplications per attention projection on every token. Merging the adapter into the base weights (<code>merge_and_unload()</code>) removes this overhead for deployment. Because its answers are shorter, v4 still returns a full answer 2–6× sooner (3–6 s instead of 14–20 s).</p>
-<p><strong>Conclusion for deployment.</strong> Adapter B is a clear improvement for a ticket-deflection tool's <em>presentation</em>: short, numbered, plain-text steps. It is not safe to send its commands to customers without grounding. A production version should retrieve the matching Learn article and generate from it (RAG), or use a larger adapter, and should keep a human review step for any command it outputs.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0fbe9558">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Justification-of-training-choices-(design;-the-learning-rate-was-updated-after-the-sweep)">Justification of training choices (design; the learning rate was updated after the sweep)<a class="anchor-link" href="#Justification-of-training-choices-(design;-the-learning-rate-was-updated-after-the-sweep)">¶</a></h4><ul>
-<li><strong>Learning rate 5e-4 (v4), cosine schedule:</strong> 2e-4 is the usual QLoRA starting point for 1–7B models, but at 2e-4 Adapter B (only 0.19% of the parameters, on two projections) was still undertrained after 152 steps and its greedy answers looped. A sweep on the eval split chose 5e-4: same ROUGE-L as 1e-3, fewer repeated lines and less overfitting. The cosine decay stabilises the final steps.</li>
-<li><strong>Effective batch size 16 (4 × 4 gradient accumulation):</strong> smooths gradients on a small dataset while each step fits in 8 GB VRAM.</li>
-<li><strong>8 epochs:</strong> 302 training pairs at an effective batch of 16 give 19 optimizer steps per epoch, 152 in total. Run 1 (3 epochs, 57 steps) learned the format but not the content: its train loss was still 1.68 and its answers looped. The eval loss per epoch, on articles never seen in training, is the check for overfitting, and the per-epoch adapters in <code>outputs/b2_checkpoints/</code> allow choosing an earlier epoch.</li>
-<li><strong>Warmup 10 steps:</strong> about 7% of the 152 steps, which keeps the first updates small while the adapter starts from zero.</li>
-<li><strong>Max length 1024 tokens:</strong> covers the prompt plus a 2–6 step answer with a wide margin (the longest B1 pair is 676 tokens before the chat template; see the token statistics in section 2).</li>
-<li><strong>Paged 8-bit AdamW + activation checkpointing:</strong> reduces optimizer and activation memory so QLoRA fits on an 8 GB laptop GPU.</li>
-<li><strong>LoRA dropout 0.05:</strong> light regularisation for a small dataset.</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f55ffbec">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="B3-addition-%E2%80%94-final-review-measurements-(Member-3)">B3 addition — final-review measurements (Member 3)<a class="anchor-link" href="#B3-addition-%E2%80%94-final-review-measurements-(Member-3)">¶</a></h4><p>The examiner-style review of the first submission draft asked for evidence that was missing: statistics produced by a notebook cell, a metric for hallucinated commands, perplexity, and an evaluation of the epoch-2 checkpoint. This section and the two later review sections (after C2 and C3) come from <code>part_review_member3_v1.ipynb</code>, which reads the saved outputs of the earlier parts and adds new GPU measurements with the same model, prompts and decoding settings.</p>
+<h3 id="B3.3-Additional-evaluation">B3.3 Additional evaluation<a class="anchor-link" href="#B3.3-Additional-evaluation">¶</a></h3><p>ROUGE-L measures word overlap only. This part adds perplexity, the epoch-2 checkpoint, paired significance tests and a command-validity check, with the same model, prompts and decoding.</p>
 </div>
 </div>
 </div>
@@ -12023,13 +11802,13 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=75b4db7a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=581e7dcb">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h5 id="1.-Perplexity-of-the-reference-answers-(base-vs-adapter-checkpoints)">1. Perplexity of the reference answers (base vs adapter checkpoints)<a class="anchor-link" href="#1.-Perplexity-of-the-reference-answers-(base-vs-adapter-checkpoints)">¶</a></h5><p>Perplexity = exp(mean negative log-likelihood) of the 76 reference answers, computed only on the answer tokens, with the prompt formatted exactly as in B2 training (chat template, thinking disabled, end-of-turn token after the answer). Lower means the model finds the expert answer more likely. This is the same quantity as the B2 eval loss (perplexity = e^loss), computed here for the base model too.</p>
+<h4 id="Perplexity-of-the-reference-answers">Perplexity of the reference answers<a class="anchor-link" href="#Perplexity-of-the-reference-answers">¶</a></h4><p>Perplexity = exp(mean negative log-likelihood) of the 76 reference answers, on the answer tokens only, with the prompt formatted as in training (chat template, thinking disabled, end-of-turn token after the answer). It equals e^(eval loss) and is computed here for the base model as well.</p>
 </div>
 </div>
 </div>
@@ -12153,13 +11932,13 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=40e9cbdc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=986485b7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h5 id="2.-Epoch-2-checkpoint-on-all-76-eval-questions">2. Epoch-2 checkpoint on all 76 eval questions<a class="anchor-link" href="#2.-Epoch-2-checkpoint-on-all-76-eval-questions">¶</a></h5><p>B2 kept the epoch-8 adapter although eval loss is lowest at epoch 2. Here the epoch-2 checkpoint (<code>checkpoint-38</code>) answers the same 76 questions with the B3 settings (greedy, 300 new tokens, no system prompt). Epoch-8 and base rows are read from the B3 run (<code>outputs/b3_eval_scores_v4.csv</code>, <code>outputs/b2_eval_scores.csv</code>).</p>
+<h4 id="Epoch-2-checkpoint-on-the-76-eval-questions">Epoch-2 checkpoint on the 76 eval questions<a class="anchor-link" href="#Epoch-2-checkpoint-on-the-76-eval-questions">¶</a></h4><p>B2 kept the epoch-8 adapter although eval loss is lowest at epoch 2. The epoch-2 checkpoint answers the same 76 questions with the B3 settings; the base and epoch-8 rows are the B3.2 results.</p>
 </div>
 </div>
 </div>
@@ -12287,13 +12066,13 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=de995a6a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=062bd1ef">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h5 id="3.-B3-statistics,-computed-here">3. B3 statistics, computed here<a class="anchor-link" href="#3.-B3-statistics,-computed-here">¶</a></h5><p>Paired comparisons on the same 76 questions (Wilcoxon signed-rank test on per-question ROUGE-L), wins, and ROUGE-L by topic.</p>
+<h4 id="Paired-statistics">Paired statistics<a class="anchor-link" href="#Paired-statistics">¶</a></h4><p>Wilcoxon signed-rank test on per-question ROUGE-L over the same 76 questions, win counts, and ROUGE-L by topic.</p>
 </div>
 </div>
 </div>
@@ -12450,13 +12229,13 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=538b0b38">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=833f74a1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h5 id="4.-Command-validity:-are-the-Azure-CLI-and-kubectl-commands-real?">4. Command validity: are the Azure CLI and kubectl commands real?<a class="anchor-link" href="#4.-Command-validity:-are-the-Azure-CLI-and-kubectl-commands-real?">¶</a></h5><p>ROUGE-L measures word overlap, not correctness. This check measures hallucinated commands directly. Every <code>az ...</code> or <code>kubectl ...</code> command in an answer is split into its command path (for example <code>az network private-dns link vnet delete</code>) and its <code>--flags</code>. A path is <strong>valid</strong> if the same path occurs in the cleaned corpus; a flag is valid if the corpus uses it with that path (commands wrapped over several lines are joined first). The path stops at the first flag, placeholder or common English word, so prose such as "run az aks show to find" gives <code>az aks show</code>. The reference answers are scored the same way: they were checked against their source, so their score shows the error of the method itself.</p>
+<h4 id="Command-validity">Command validity<a class="anchor-link" href="#Command-validity">¶</a></h4><p>Every <code>az</code> or <code>kubectl</code> command is split into its command path (for example <code>az network private-dns link vnet delete</code>) and its <code>--flags</code>. A path is valid if it occurs in the cleaned corpus; a flag is valid if the corpus uses it with that path (wrapped commands are joined first). The path stops at the first flag, placeholder or common English word. The reference answers are scored the same way, which measures the error of the method itself.</p>
 </div>
 </div>
 </div>
@@ -12621,71 +12400,157 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=da1f7701">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d069a3b7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="B3-addition-%E2%80%94-inferences">B3 addition — inferences<a class="anchor-link" href="#B3-addition-%E2%80%94-inferences">¶</a></h4><p><strong>1. The adapter learned the domain's answers, not only their format.</strong> Perplexity of the 76 expert reference answers falls from <strong>28.0</strong> for the base model to <strong>8.11</strong> with the epoch-8 adapter (6.15 at epoch 2). The log-perplexities (2.093 and 1.816) are close to the B2 eval losses (2.107 at epoch 8, 1.852 at epoch 2), which is a check on both computations. A 3.5× drop means the tuned model finds the expert's wording and steps far more likely, even on 32 source articles it never saw in training.</p>
-<p><strong>2. The ROUGE-L gain is real, not noise.</strong> On the same 76 questions the epoch-8 adapter beats the base model on 62 (mean +0.063, Wilcoxon p = 1.6 × 10⁻⁸). The gain holds in every topic and is largest for AKS (0.148 → 0.233), where the base model's generic Kubernetes text is furthest from the Azure-specific answers; VM (0.130 → 0.191) and networking (0.148 → 0.197) gain less.</p>
-<p><strong>3. Lowest eval loss did not pick the best adapter.</strong> Epoch 2 has the lowest perplexity, but its ROUGE-L is the same as epoch 8 (0.199 vs 0.203, p = 0.58) and its answers are worse as Tier-1 replies: 26% hit the 300-token limit (2.6% at epoch 8), they have 2.3 repeated lines on average (0.4), and only 65% follow the numbered-step format (88%). Perplexity is measured with the reference answer fed in (teacher forcing); it does not test whether the model, generating on its own, stops after the last step. The extra epochs taught that, at the cost of a higher eval loss. Keeping the epoch-8 adapter, as B2 did, is therefore supported by the generation results; for a generation task the checkpoint should be chosen on generated answers, not on eval loss alone.</p>
-<p><strong>4. Commands are the main risk, and fine-tuning made them less reliable.</strong> The check finds every command path in the reference answers in the corpus (100%) and 95.8% of their flags, so the method's own error is small. The epoch-8 adapter writes commands as often as the base model (23 answers each) but with far more flags (185 vs 32), and only <strong>55.6%</strong> of its command paths and <strong>35.7%</strong> of its flags occur anywhere in the 218 Microsoft Learn articles, against 69.4% and 53.1% for the base model. Commands missing from the corpus are not proven wrong (the check is a lower bound on validity), but many are recognisable inventions in the documented style. The adapter learned that Tier-1 answers contain <code>az</code> and <code>kubectl</code> commands with flags, not which ones exist: the same "format, not facts" pattern as in B3. A support agent would paste these commands, so before deployment every generated command must be checked, for example by retrieving the source article (RAG) and validating commands against it, as a guardrail.</p>
+<h3 id="B3-inferences">B3 inferences<a class="anchor-link" href="#B3-inferences">¶</a></h3><p><strong>3 fixed prompts</strong></p>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>Baseline</th>
+<th>Adapter B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. RDP internal error</td>
+<td>300 tokens, cut off; headings, bold, emojis, portal walkthrough</td>
+<td>49 tokens, 3 steps: private IP, NSG, firewall rule for RDP</td>
+</tr>
+<tr>
+<td>2. VNet peering</td>
+<td>300 tokens, cut off; generic portal checklist</td>
+<td>103 tokens, 7 steps: peering on both VNets, NSG outbound and inbound rules, port</td>
+</tr>
+<tr>
+<td>3. ImagePullBackOff</td>
+<td>300 tokens, cut off; pull-secret procedure through the portal</td>
+<td>71 tokens, 4 steps, all "add the registry to the list of trusted registries"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>76 eval questions (unseen articles)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Base</th>
+<th>Adapter B (epoch 8)</th>
+<th>Epoch-2 checkpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ROUGE-L</td>
+<td>0.141</td>
+<td><strong>0.203</strong></td>
+<td>0.199</td>
+</tr>
+<tr>
+<td>Mean tokens</td>
+<td>300</td>
+<td>94</td>
+<td>154</td>
+</tr>
+<tr>
+<td>Numbered-step format</td>
+<td>0%</td>
+<td><strong>88%</strong></td>
+<td>65%</td>
+</tr>
+<tr>
+<td>Markdown</td>
+<td>100%</td>
+<td>0%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>Repeated lines per answer</td>
+<td>6.40</td>
+<td><strong>0.41</strong></td>
+<td>2.33</td>
+</tr>
+<tr>
+<td>Answers at the 300-token limit</td>
+<td>100%</td>
+<td><strong>2.6%</strong></td>
+<td>26%</td>
+</tr>
+<tr>
+<td>Perplexity of the reference answers</td>
+<td>28.0</td>
+<td>8.11</td>
+<td><strong>6.15</strong></td>
+</tr>
+<tr>
+<td>Valid command paths / flags</td>
+<td>69.4% / 53.1%</td>
+<td>55.6% / 35.7%</td>
+<td>63.2% / 44.9%</td>
+</tr>
+</tbody>
+</table>
+<p>The reference answers score 100% valid paths and 95.8% valid flags, so the method's own error is small.</p>
+<p><strong>Improved</strong></p>
+<ul>
+<li><strong>Format and length, the main gain.</strong> Plain numbered steps replace a cut-off markdown guide. ROUGE-L rises by 0.063 and is higher on 62 of 76 questions (Wilcoxon p = 1.6 × 10⁻⁸), in every topic: AKS 0.148 to 0.233, networking 0.148 to 0.197, VM 0.130 to 0.191.</li>
+<li><strong>Domain likelihood.</strong> Perplexity of the expert answers falls 3.5 times (28.0 to 8.11). The log-perplexities match the B2 eval losses (2.093 vs 2.107 at epoch 8, 1.816 vs 1.852 at epoch 2), which cross-checks both computations.</li>
+<li><strong>Terminology.</strong> Answers use the right Azure objects and tools: NSG, effective routes, private DNS zone links, authorized IP ranges, <code>az provider show ... --query "registrationState"</code>. Some answers follow the source closely, for example the portal path for adding an IP to the AKS authorized IP ranges (ROUGE-L 0.41).</li>
+</ul>
+<p><strong>Degraded or unresolved</strong></p>
+<ul>
+<li><strong>Hallucinated commands, now harder to spot.</strong> The answers are short and confident, but only 55.6% of the adapter's command paths and 35.7% of its flags occur in the corpus, below the base model (69.4%, 53.1%). A command missing from the corpus is not proven wrong (the check is a lower bound on validity), but several are clear inventions: prompt 3 adds the registry to "trusted registries" instead of <code>az aks check-acr</code> and <code>az aks update --attach-acr</code>, and one answer uses <code>az network private-dns link delete --resource-name</code> instead of <code>az network private-dns link vnet delete</code>. The adapter learned that answers contain <code>az</code> and <code>kubectl</code> commands with flags, not which ones exist.</li>
+<li><strong>Completeness.</strong> The 3-step RDP answer misses the documented causes (port 3389 in use, RDP certificate, TLS). In prompt 2, steps 5 and 6 contradict the question, and 7 steps exceed the format.</li>
+<li><strong>Over-generalised format.</strong> The warm-up prompt "Hello" received a two-step <code>curl</code> answer.</li>
+<li><strong>Residual loops.</strong> 2 of 76 answers still hit the limit, and 8 repeat at least one line.</li>
+</ul>
+<p><strong>Checkpoint choice.</strong> Epoch 2 has the lowest perplexity, but its ROUGE-L equals epoch 8 (p = 0.58) and its generations are worse: 26% reach the token limit and only 65% follow the step format. Perplexity is computed with teacher forcing and does not test whether free-running greedy decoding stops after the last step; the extra epochs taught that, at the cost of a higher eval loss. For a generation task the checkpoint should be selected on generated output, which supports keeping epoch 8.</p>
+<p><strong>Throughput.</strong> The unmerged adapter ran at 15.7 to 16.5 tok/s against 15.4 to 20.9 tok/s for the baseline, because every attention projection adds two small LoRA matmuls; <code>merge_and_unload()</code> removes this overhead. The shorter answers still arrive 2 to 6 times sooner (3 to 6 s instead of 14 to 20 s).</p>
+<p><strong>Conclusion.</strong> Adapter B learned the Tier-1 response format and the domain vocabulary, not reliable facts. Its commands must not reach customers unvalidated: a production system needs retrieval of the source article (RAG), command validation as a guardrail, and human review of generated commands.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=960af67e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c57214a9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Part-C-%E2%80%94-Inference-Optimization-&amp;-Production-Metrics-%5B8-Marks%5D">Part C — Inference Optimization &amp; Production Metrics [8 Marks]<a class="anchor-link" href="#Part-C-%E2%80%94-Inference-Optimization-&amp;-Production-Metrics-%5B8-Marks%5D">¶</a></h1>
+<h1 id="Part-C:-Inference-Optimization-and-Production-Metrics">Part C: Inference Optimization and Production Metrics<a class="anchor-link" href="#Part-C:-Inference-Optimization-and-Production-Metrics">¶</a></h1>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b0cdf963">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6b0b3653">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<blockquote>
-<p><strong>Source:</strong> <code>part_c_member4_v3.ipynb</code>, run on 5 Dec 2026 on the RTX 4070 Laptop GPU. Code cells and outputs are copied unchanged from that run. The optional extension is at the end of Part C.</p>
-</blockquote>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bb0bbfa1">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-C-%E2%80%94-Inference-Optimization-&amp;-Production-Metrics-(Member-4)-%C2%B7-v3">Part C — Inference Optimization &amp; Production Metrics (Member 4) · v3<a class="anchor-link" href="#Part-C-%E2%80%94-Inference-Optimization-&amp;-Production-Metrics-(Member-4)-%C2%B7-v3">¶</a></h2><p><strong>Assignment 1B · Variant 2 — Azure Compute &amp; Connectivity Support (VMs, Networking, AKS)</strong></p>
-<p>Prepared by Member 4 (v1: prompts, 4-bit config, cost function); run by Member 3 on the GPU laptop.</p>
-<p><strong>Method notes:</strong> C3 measures peak VRAM after each configuration's models are loaded, so it counts inference only (the loading peak is printed separately). The C3 addition found that the C2 draft was still in memory during C3, so each C3 value includes its 1.11 GiB; see the C3 inferences. The speculative rows in C3 and the extension use the fastest draft length measured in C2. The <code>Loading weights: 0%</code> bars in the outputs are progress widgets that were saved before they refreshed; every load completed, as the next printed line shows. The warning "generation flags are not valid … ['temperature', 'top_p', 'top_k']" is expected: the draft's sampling settings are set to None on purpose so that it decodes greedily.</p>
+<h2 id="Part-C-setup">Part C setup<a class="anchor-link" href="#Part-C-setup">¶</a></h2><p>Part C uses the A2 base model without the adapter, as the spec requires.</p>
 <table>
 <thead>
 <tr>
 <th>Setting</th>
 <th>Value</th>
-<th>Why</th>
+<th>Reason</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Target model</td>
-<td><code>Qwen/Qwen3-1.7B</code>, the Part A2 base model (no adapter)</td>
-<td>The spec: "Use the same base model loaded in Part A throughout this part"</td>
+<td><code>Qwen/Qwen3-1.7B</code>, bf16</td>
+<td>Same base model as A2</td>
 </tr>
 <tr>
 <td>Draft model (C2)</td>
-<td><code>Qwen/Qwen3-0.6B</code>, same tokenizer as the target</td>
-<td>Smaller model of the same family; both fit in 8 GB together</td>
+<td><code>Qwen/Qwen3-0.6B</code>, same tokenizer</td>
+<td>Smaller model of the same family; both fit in 8 GB</td>
 </tr>
 <tr>
 <td>Prompt format</td>
@@ -12693,54 +12558,38 @@ Loss on 37 of 82 tokens:
 <td>Same as A2 and B3</td>
 </tr>
 <tr>
-<td>C1 prompts</td>
-<td>The 3 fixed domain prompts from A2/B3</td>
-<td>The spec: "use the prompts from Part B3"</td>
-</tr>
-<tr>
-<td>C2 prompts</td>
-<td>The same 3 prompts</td>
-<td>The spec: "the same prompts used in Step 1"</td>
-</tr>
-<tr>
-<td>C3 prompts</td>
-<td>10 domain prompts (4 VM, 3 networking, 3 AKS), prompts 1–3 are the fixed ones</td>
-<td>The spec: "the same 10 domain prompts"</td>
+<td>Prompts</td>
+<td>C1 and C2: the 3 fixed prompts; C3: 10 domain prompts (4 VM, 3 networking, 3 AKS)</td>
+<td>As the spec requires</td>
 </tr>
 <tr>
 <td>Length</td>
-<td><code>max_new_tokens=150</code> everywhere</td>
-<td>Spec-mandated for C1; kept for C2/C3 so speeds are comparable</td>
+<td><code>max_new_tokens=150</code></td>
+<td>Mandated for C1; kept in C2 and C3 so speeds are comparable</td>
 </tr>
 <tr>
-<td>Speed metric</td>
-<td>New tokens ÷ wall-clock seconds of <code>generate()</code> (prefill included), after a warm-up run, with <code>torch.cuda.synchronize()</code></td>
-<td>End-to-end speed a user would see</td>
+<td>Speed</td>
+<td>New tokens / wall-clock seconds of <code>generate()</code> (prefill included), after a warm-up, with <code>torch.cuda.synchronize()</code></td>
+<td>End-to-end speed seen by a user</td>
 </tr>
 <tr>
 <td>Peak VRAM</td>
-<td><code>torch.cuda.max_memory_allocated()</code> after resetting the counter once the configuration's models are loaded: resident weights + KV cache + activations during generation</td>
-<td></td>
+<td><code>torch.cuda.max_memory_allocated()</code> after a reset once the configuration's models are loaded</td>
+<td>Weights, KV cache and activations during generation</td>
 </tr>
 <tr>
 <td>Cost</td>
-<td>(1,000,000 ÷ tok/s) ÷ 3600 × ₹3.50 (T4 rate)</td>
-<td>Spec formula. Assumption: the speeds are measured on an RTX 4070 Laptop GPU, not a T4</td>
-</tr>
-<tr>
-<td>Hardware</td>
-<td>RTX 4070 Laptop, 8 GB VRAM, bf16</td>
-<td></td>
+<td>(1,000,000 / tok/s) / 3600 × ₹3.50 (T4 rate)</td>
+<td>Spec formula; speeds are measured on the RTX 4070 Laptop GPU, not on a T4</td>
 </tr>
 <tr>
 <td>Seed</td>
 <td>44, reset before every sampled generation</td>
-<td>Sampled outputs are reproducible</td>
+<td>Reproducible sampling</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Order of the run</strong> (the notebook loads each model once): bf16 target → C1 → C2 (draft added, then removed) → C3 bf16 → C3 4-bit → C3 4-bit + speculative → optional adapter extension.</p>
-<p>Code follows the Google Python Style Guide.</p>
+<p>Run order: bf16 target, C1, C2 (draft added), C3 bf16, C3 4-bit, C3 4-bit + speculative, extension. The "Loading weights: 0%" bars in the outputs were saved before they refreshed; every load completed. The warning that <code>['temperature', 'top_p', 'top_k']</code> are not valid flags is expected: the draft's sampling settings are set to None so that it decodes greedily.</p>
 </div>
 </div>
 </div>
@@ -13021,19 +12870,19 @@ Loss on 37 of 82 tokens:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c2f2c51b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=18a3d35a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="C1-%E2%80%94-Decoding-strategies">C1 — Decoding strategies<a class="anchor-link" href="#C1-%E2%80%94-Decoding-strategies">¶</a></h3><p>The bf16 base model answers the 3 fixed prompts with 7 decoding configurations. Qwen3's own <code>generation_config.json</code> turns sampling on by default (<code>temperature=0.6, top_k=20, top_p=0.95</code>), so <strong>every configuration sets all of <code>do_sample</code>, <code>top_k</code>, <code>top_p</code> and <code>temperature</code> explicitly</strong>. Otherwise "greedy" or "top-k" would silently inherit Qwen's defaults.</p>
+<h2 id="C1.-Decoding-strategies">C1. Decoding strategies<a class="anchor-link" href="#C1.-Decoding-strategies">¶</a></h2><p>The bf16 base model answers the 3 fixed prompts with 7 decoding configurations. Qwen3's <code>generation_config.json</code> enables sampling by default (<code>temperature=0.6, top_k=20, top_p=0.95</code>), so every configuration sets <code>do_sample</code>, <code>top_k</code>, <code>top_p</code> and <code>temperature</code> explicitly.</p>
 <table>
 <thead>
 <tr>
-<th>Config</th>
+<th>Configuration</th>
 <th>Settings</th>
-<th>Why these values</th>
+<th>Reason</th>
 </tr>
 </thead>
 <tbody>
@@ -13045,26 +12894,26 @@ Loss on 37 of 82 tokens:
 <tr>
 <td>Beam search</td>
 <td><code>num_beams=4, early_stopping=True</code></td>
-<td>4 beams is the common default: better sequence probability at 4× compute per step</td>
+<td>Common default; higher sequence probability at 4 beams per step</td>
 </tr>
 <tr>
 <td>Top-K</td>
-<td><code>top_k=50</code>, T=1.0, no top-p</td>
+<td><code>top_k=50</code>, T = 1.0, no top-p</td>
 <td>Standard k; isolates the top-k filter</td>
 </tr>
 <tr>
 <td>Top-P</td>
-<td><code>top_p=0.9</code>, T=1.0, no top-k</td>
+<td><code>top_p=0.9</code>, T = 1.0, no top-k</td>
 <td>Standard nucleus; isolates the top-p filter</td>
 </tr>
 <tr>
-<td>Temp 0.3 / 0.7 / 1.2</td>
-<td>pure temperature sampling (no top-k, no top-p)</td>
-<td>Low, moderate and high; isolates temperature</td>
+<td>Temperature 0.3 / 0.7 / 1.2</td>
+<td>Pure temperature sampling, no top-k or top-p</td>
+<td>Low, moderate and high temperature</td>
 </tr>
 </tbody>
 </table>
-<p>Extra measures for quality and diversity: <strong>distinct-2</strong> (unique word bigrams ÷ all bigrams; low = repetitive), <strong>repeated lines</strong>, and <strong>ROUGE-L against the greedy answer</strong> (how far sampling moves away from the deterministic answer).</p>
+<p>Additional quality and diversity metrics: Distinct-2 (unique word bigrams / all bigrams; low means repetitive), repeated lines, and ROUGE-L against the greedy answer (how far sampling moves from the deterministic output).</p>
 </div>
 </div>
 </div>
@@ -13536,20 +13385,20 @@ Temp 1.2: done
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cecef1df">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=aef0915f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="C1-inferences">C1 inferences<a class="anchor-link" href="#C1-inferences">¶</a></h4><p><strong>Deployment choice (analysis).</strong> We would deploy <strong>greedy decoding</strong>. Tier-1 troubleshooting needs one correct, repeatable answer, not varied wording. Speed does not decide it: every strategy except beam ran at 19.8–20.3 tok/s (greedy 20.1). Greedy is deterministic, so the same ticket always gets the same steps. Sampling added factual errors. On prompt 2, Top-P and Temp 0.7 said both VMs must be in the same subscription and resource group, but peering works across both. On prompt 3, Temp 0.7 blamed the "API server" and even Temp 0.3 the "scheduler" for pulling images; greedy correctly names the node. Temp 1.2 wrote "Azure Azure Portal". Beam search repeated the subscription error and was the slowest.</p>
-<p><strong>Comparison table in the spec's layout</strong> (tok/s, then what the answer does in its 150 tokens; ✗ = a statement that contradicts Microsoft Learn or Kubernetes behaviour, ✓ = a check that the Learn article for this problem lists, no mark = generic or incomplete but not wrong; full texts are in the tables above):</p>
+<h3 id="C1-inferences">C1 inferences<a class="anchor-link" href="#C1-inferences">¶</a></h3><p><strong>Deployment choice.</strong> We would deploy <strong>greedy decoding</strong>. Tier-1 troubleshooting needs one correct, repeatable answer, and greedy is deterministic, so the same ticket always gets the same steps. Speed does not separate the strategies: all except beam ran at 19.8 to 20.3 tok/s. Sampling added factual errors. On prompt 2, Top-P and Temp 0.7 claimed both VMs must share a subscription and resource group, although peering works across both. On prompt 3, Temp 0.7 blamed the API server and Temp 0.3 the scheduler for pulling images, while greedy correctly names the node. Temp 1.2 wrote "Azure Azure Portal". Beam search repeated the subscription error and was the slowest.</p>
+<p><strong>Comparison table</strong> (tok/s, then what the 150-token answer does; ✗ contradicts Microsoft Learn or Kubernetes behaviour, ✓ a check that the Learn article lists, no mark generic but not wrong; full texts are in the tables above):</p>
 <table>
 <thead>
 <tr>
 <th>Prompt</th>
 <th>Greedy</th>
-<th>Beam Search</th>
+<th>Beam search</th>
 <th>Top-K</th>
 <th>Top-P</th>
 <th>Temp 0.3</th>
@@ -13560,63 +13409,63 @@ Temp 1.2: done
 <tbody>
 <tr>
 <td>1. RDP internal error</td>
-<td>19.8 · VM status in the portal, then network settings</td>
-<td>19.3 · almost the same text as greedy</td>
-<td>20.4 · starts with the guest firewall and port 3389 ✓</td>
-<td>20.0 · VM status, public IP, port 3389 ✓</td>
-<td>20.3 · VM status, then VNet and subnet</td>
-<td>19.6 · lists "Paused" and "Terminated", which are not Azure VM states ✗</td>
-<td>19.9 · invents a portal path "VM &gt; Monitoring &gt; Status" ✗</td>
+<td>19.8: VM status in the portal, then network settings</td>
+<td>19.3: almost the same text as greedy</td>
+<td>20.4: guest firewall and port 3389 first ✓</td>
+<td>20.0: VM status, public IP, port 3389 ✓</td>
+<td>20.3: VM status, then VNet and subnet</td>
+<td>19.6: lists "Paused" and "Terminated", which are not Azure VM states ✗</td>
+<td>19.9: invents the portal path "VM &gt; Monitoring &gt; Status" ✗</td>
 </tr>
 <tr>
 <td>2. VNet peering</td>
-<td>20.3 · checks that peering exists and its direction ✓</td>
-<td>19.2 · says the VMs must share a subscription and resource group ✗</td>
-<td>20.2 · list of causes: no peering, NSG, subnet, DNS</td>
-<td>20.1 · same subscription and resource group ✗</td>
-<td>19.9 · peering state and routes ✓</td>
-<td>19.8 · same subscription and resource group ✗</td>
-<td>19.8 · writes "Azure Azure Portal", spends tokens on a problem summary</td>
+<td>20.3: peering exists and its direction ✓</td>
+<td>19.2: VMs must share a subscription and resource group ✗</td>
+<td>20.2: causes: no peering, NSG, subnet, DNS</td>
+<td>20.1: same subscription and resource group ✗</td>
+<td>19.9: peering state and routes ✓</td>
+<td>19.8: same subscription and resource group ✗</td>
+<td>19.8: "Azure Azure Portal", tokens spent on a problem summary</td>
 </tr>
 <tr>
 <td>3. ImagePullBackOff</td>
-<td>20.2 · the node cannot pull; suggests a pull secret, not the documented <code>--attach-acr</code></td>
-<td>19.3 · node can't reach ACR, test with <code>curl</code> ✓</td>
-<td>20.3 · "no image pull policy" as the first cause ✗</td>
-<td>20.1 · node network access to ACR ✓</td>
-<td>19.4 · says the scheduler pulls images ✗</td>
-<td>19.9 · says the API server pulls images ✗</td>
-<td>20.0 · list of 5 causes incl. credentials and RBAC</td>
+<td>20.2: node cannot pull; suggests a pull secret, not the documented <code>--attach-acr</code></td>
+<td>19.3: node cannot reach ACR, test with <code>curl</code> ✓</td>
+<td>20.3: "no image pull policy" as the first cause ✗</td>
+<td>20.1: node network access to ACR ✓</td>
+<td>19.4: says the scheduler pulls images ✗</td>
+<td>19.9: says the API server pulls images ✗</td>
+<td>20.0: 5 causes including credentials and RBAC</td>
 </tr>
 </tbody>
 </table>
 <p>Greedy is the only column without a ✗; Temp 0.7 has one for every prompt.</p>
-<p><strong>Supporting observations from the tables</strong></p>
+<p><strong>Observations</strong></p>
 <ul>
-<li><strong>Speed barely depends on the strategy.</strong> All sampling configurations run at 19.8–20.3 tok/s, the same as greedy: choosing a token from 151,936 probabilities is cheap next to the forward pass through 28 layers. Beam search (4 beams) is only 4% slower (8% in the v2 run) because at batch size 1 each decoding step costs about the same fixed per-layer overhead (kernel launches through 28 layers) whether it carries 1 sequence or 4; see C3 and its addition for the measurement.</li>
-<li><strong>Diversity grows with randomness, as expected.</strong> ROUGE-L against greedy falls from 0.70 (Temp 0.3) to 0.55 (Temp 0.7) and 0.43 (Temp 1.2); Top-K 50 (0.47) and Top-P 0.9 (0.52) sit in between. Beam search (0.64) stays close to greedy because it is also deterministic and only looks a few tokens further ahead.</li>
-<li><strong>Diversity did not help this domain.</strong> The extra variety came as different headings, emojis and wrong side claims, not as more useful checks. Mean Distinct-2 is at least 0.928 for every strategy (single answers 0.835–1.0), so none of the 150-token answers loops: the 0–5 "repeated lines" per answer are only repeated <code>---</code> separators and heading-number lines, not repeated content; the difference between strategies is correctness, not repetition.</li>
-<li><strong>No strategy fixes the base model's style.</strong> All 21 outputs use all 150 tokens on an introduction, markdown headings and portal navigation, and none reaches a concrete fix such as <code>az aks update --attach-acr</code>. Decoding settings choose among the model's own continuations; the short Tier-1 format needs the fine-tuned adapter from Part B.</li>
+<li><strong>Speed is nearly independent of the strategy.</strong> Choosing a token from 151,936 probabilities is cheap next to a forward pass through 28 layers. Beam search is only 4% slower, because at batch size 1 each step pays the same fixed per-layer overhead (kernel launches) for 1 or 4 sequences.</li>
+<li><strong>Diversity grows with randomness.</strong> ROUGE-L against greedy falls from 0.70 (Temp 0.3) to 0.55 (Temp 0.7) and 0.43 (Temp 1.2); Top-K (0.47) and Top-P (0.52) sit in between. Beam search (0.64) stays close to greedy because it is also deterministic.</li>
+<li><strong>Diversity did not help this domain.</strong> It appeared as different headings, emojis and wrong side claims, not as more useful checks. Mean Distinct-2 is at least 0.928 for every strategy (single answers 0.835 to 1.0), so no answer loops; the 0 to 5 "repeated lines" per answer are <code>---</code> separators and heading lines.</li>
+<li><strong>No strategy fixes the base model's style.</strong> All 21 answers spend their 150 tokens on an introduction, headings and portal navigation, and none reaches a concrete fix such as <code>az aks update --attach-acr</code>. Decoding only selects among the model's own continuations; the Tier-1 format needs the B2 adapter.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c0d899e6">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=df530475">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="C2-%E2%80%94-Speculative-decoding">C2 — Speculative decoding<a class="anchor-link" href="#C2-%E2%80%94-Speculative-decoding">¶</a></h3><p>The 0.6B draft proposes several tokens; the 1.7B target checks them all in one forward pass and keeps the longest agreeing prefix. With greedy decoding the output should match plain greedy decoding, so any speed change comes from the method, not from different text.</p>
-<p>Variants, all greedy on the 3 C1 prompts:</p>
+<h2 id="C2.-Speculative-decoding">C2. Speculative decoding<a class="anchor-link" href="#C2.-Speculative-decoding">¶</a></h2><p>The 0.6B draft proposes several tokens, and the 1.7B target verifies them in one forward pass and keeps the longest agreeing prefix. With greedy decoding the output should equal plain greedy decoding, so any speed change comes from the method.</p>
+<p>Variants, all greedy on the 3 fixed prompts:</p>
 <ul>
-<li><strong>Baseline:</strong> target alone (no draft).</li>
-<li><strong>Speculative, default:</strong> transformers' default draft length (<code>num_assistant_tokens=20</code>, stops early when the draft's confidence drops below 0.4).</li>
-<li><strong>Speculative, k=3 and k=5:</strong> shorter fixed draft lengths. A short draft wastes less work when the draft is often wrong.</li>
-<li><strong>Prompt lookup decoding:</strong> no draft model; candidate tokens are copied from n-grams in the prompt (<code>prompt_lookup_num_tokens=10</code>). Included as a draft-free comparison.</li>
+<li><strong>Baseline:</strong> target alone.</li>
+<li><strong>Speculative, default:</strong> <code>num_assistant_tokens=20</code>, stopping early when the draft's confidence falls below 0.4.</li>
+<li><strong>Speculative, k = 3 and k = 5:</strong> shorter fixed draft lengths, which waste less work when the draft is wrong.</li>
+<li><strong>Prompt lookup decoding:</strong> no draft model; candidate tokens are n-grams copied from the prompt (<code>prompt_lookup_num_tokens=10</code>).</li>
 </ul>
-<p>The draft's own <code>generation_config</code> controls its draft length, and Qwen's default would make the draft sample, so it is set to greedy explicitly.</p>
+<p>The draft's own <code>generation_config</code> sets its draft length, and Qwen's default would make the draft sample, so it is set to greedy explicitly.</p>
 </div>
 </div>
 </div>
@@ -13900,85 +13749,18 @@ draft: 28 layers | hidden 1024 | 0.60B
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=127e134e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c45d0734">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="C2-inferences">C2 inferences<a class="anchor-link" href="#C2-inferences">¶</a></h4><p><strong>Setup.</strong> Target Qwen3-1.7B and draft Qwen3-0.6B (same tokenizer), both bf16, fit together in 4.76 GiB peak VRAM, well inside 8 GB. This peak is measured from before the draft was loaded, so unlike C3 it includes the loading peak; it is an upper bound. All methods use greedy decoding and 150 new tokens on the 3 fixed prompts.</p>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>tok/s</th>
-<th>Speed vs greedy</th>
-<th>Identical to greedy</th>
-<th>ROUGE-L vs greedy</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Greedy, no draft</td>
-<td>19.0</td>
-<td>1.00×</td>
-<td>3/3</td>
-<td>1.00</td>
-</tr>
-<tr>
-<td>Speculative, draft length 20 (default)</td>
-<td>9.6</td>
-<td>0.51×</td>
-<td>0/3</td>
-<td>0.69</td>
-</tr>
-<tr>
-<td>Speculative, draft length 3</td>
-<td>13.2</td>
-<td>0.69×</td>
-<td>0/3</td>
-<td>0.82</td>
-</tr>
-<tr>
-<td>Speculative, draft length 5</td>
-<td>12.8</td>
-<td>0.67×</td>
-<td>0/3</td>
-<td>0.87</td>
-</tr>
-<tr>
-<td>Prompt lookup (10 tokens)</td>
-<td>18.5</td>
-<td>0.97×</td>
-<td>0/3</td>
-<td>0.60</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Throughput and latency: speculative decoding made generation slower, not faster.</strong> The best setting (draft length 3) reached only 0.69× the speed of plain greedy, so a 150-token answer took about 11 s instead of 8 s. The first run (v2 notebook) showed the same pattern: 0.56× for the default and 0.78× for length 3.</p>
+<h3 id="Acceptance-rate-and-draft-cost">Acceptance rate and draft cost<a class="anchor-link" href="#Acceptance-rate-and-draft-cost">¶</a></h3><p>The speed-up depends on two quantities, measured here with the same prompts and settings:</p>
 <ul>
-<li><strong>Why: the draft is not cheap enough.</strong> Speculative decoding pays off only when a draft token costs much less than a target token. The model report above shows that the 0.6B draft has <strong>28 layers, exactly as many as the 1.7B target</strong>; only its hidden size is smaller (1024 vs 2048). At batch size 1 a decoding step is dominated by running the layers one after another (kernel launches and weight reads per layer), so a draft step costs a large share of a target step (the cost ratio is measured in the C2 addition below). The draft runs once per proposed token, and the target still runs a verification pass, so the saving from accepted tokens never covers that cost.</li>
-<li><strong>Longer drafts are worse.</strong> With the default of 20 tokens the draft guesses far ahead. Later guesses are more often rejected, so their draft steps are wasted and the speed halves; the C2 addition below measures the acceptance rate for each draft length. 3–5 tokens limits the waste but does not remove it.</li>
-<li><strong>Prompt lookup</strong> needs no second model: it copies n-grams from the prompt as the draft, and the answers do restate the question ("cannot reach another VM in a peered virtual network"). It was 1.12× faster in the first run but 0.97× here, so its effect is close to run-to-run noise; the C2 addition below counts 1.15 tokens per target pass, a real but small gain of about 15%.</li>
-</ul>
-<p><strong>Quality: no output is identical to greedy, but this is numerical, not a quality loss.</strong> In theory greedy speculative decoding returns exactly the greedy text. Plain greedy is reproducible here (C1 and C2 greedy outputs match character for character), and the speculative answers follow greedy for the first 50–490 characters (compared in <code>outputs/c2_speculative.csv</code>), then split at a near-tie between two tokens: "Check" vs "Verify" (prompt 1), bold vs plain "peered virtual network" (prompt 2), "Image Pull Secret" vs "Image Pull Policy" as the first cause (prompt 3). Prompt lookup uses no draft model and splits the same way, so the cause is the target's verification pass: scoring several tokens in one forward pass uses different bf16 matrix kernels than scoring one token, the logits differ in the last bits, and a near-tie can flip. After the split the answer continues on a different but equally plausible path; the style and the kind of advice are the same as greedy. For a production system that needs bit-exact repeatable answers this matters, and fp32 verification or a fixed batch shape would be needed.</p>
-<p><strong>Conclusion.</strong> On this GPU, speculative decoding with Qwen3-0.6B is not worth deploying for Qwen3-1.7B. A useful draft would need far fewer layers than the target (for example a 2–4 layer draft head, as in Medusa/EAGLE-style methods) or a much larger target, where the 1.7B : 0.6B cost ratio would be more favourable.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f6281a58">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="C2-addition-%E2%80%94-acceptance-rate-and-draft-cost-(final-review)">C2 addition — acceptance rate and draft cost (final review)<a class="anchor-link" href="#C2-addition-%E2%80%94-acceptance-rate-and-draft-cost-(final-review)">¶</a></h4><p>C2 explained the slowdown without measuring the two quantities that decide it. This section measures them on the same 3 prompts, greedy, 150 new tokens, bf16 target and draft.</p>
-<ul>
-<li><strong>Tokens per target pass (τ)</strong> and <strong>draft steps per pass</strong>: a forward hook counts every call of the target and of the draft during <code>generate()</code>. Plain greedy must give exactly 1 token per target pass, which checks the counting.</li>
-<li><strong>Acceptance rate (α)</strong>: the per-token probability that the target accepts a draft token, solved from τ = (1 − α^(k+1)) / (1 − α), with k = measured draft steps per pass.</li>
-<li><strong>Cost ratio (c)</strong>: time per token of the draft alone divided by time per token of the target alone.</li>
-<li><strong>Predicted speed-up</strong> = τ / (1 + c·k) (Leviathan et al., 2023), compared with the measured speed-up.</li>
+<li><strong>Tokens per target pass (τ) and draft steps per pass (k):</strong> forward hooks count every call of the target and the draft. Plain greedy must give exactly 1 token per target pass, which validates the counting.</li>
+<li><strong>Acceptance rate (α):</strong> the per-token probability that the target accepts a draft token, solved from τ = (1 - α^(k+1)) / (1 - α).</li>
+<li><strong>Cost ratio (c):</strong> draft time per token divided by target time per token, each measured alone.</li>
+<li><strong>Predicted speed-up</strong> = τ / (1 + c·k) (Leviathan et al., 2023), compared with the measured value.</li>
 </ul>
 </div>
 </div>
@@ -14200,28 +13982,127 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0dbbbe98">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3c14cc75">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="C2-addition-%E2%80%94-inferences">C2 addition — inferences<a class="anchor-link" href="#C2-addition-%E2%80%94-inferences">¶</a></h4><p><strong>1. The draft is as slow as the target.</strong> Measured alone, the 0.6B draft and the 1.7B target both generate 19.4 tok/s, so the cost ratio is <strong>c = 1.00</strong>. This confirms the explanation in C2: both models have 28 layers, and at batch size 1 the time per token is set by the number of layers, not by their width.</p>
-<p><strong>2. With c = 1, speculative decoding cannot be faster.</strong> One target pass accepts τ tokens and needs k draft steps first, so the speed-up is τ / (1 + c·k) (Leviathan et al., 2023). Even if every draft token were accepted, τ = k + 1 and the speed-up would be exactly 1. The draft is in fact good: it agrees with the target on 72–76% of tokens (α), and each target pass yields 2.5–3.0 tokens. The slowdown is entirely the draft's cost, not its quality.</p>
-<p><strong>3. The formula predicts the measurements.</strong> Predicted vs measured speed-up: 0.74 vs 0.71 (draft length 3), 0.70 vs 0.71 (length 5), 0.54 vs 0.57 (length 20). The measured mean draft length is below the setting (2.3, 3.0 and 4.5), most likely because transformers stops a draft early when the draft model is unsure (<code>assistant_confidence_threshold</code>) or near the token limit. Longer drafts lose because τ grows slowly (2.47 → 2.98) while the draft steps grow (2.3 → 4.5).</p>
-<p><strong>4. Prompt lookup is the only method that helps.</strong> It drafts from n-grams of the prompt at no model cost (k = 0 in the formula), so any accepted token is a gain: 1.15 tokens per pass, predicted 1.15×, measured 1.18× in this run. In C2 it measured 0.97× and in the first run 1.12×, so its real gain is small, about 15%, and only on answers that repeat the question's words.</p>
-<p><strong>What would make speculative decoding pay off.</strong> From the formula, a draft with c ≈ 0.1 (for example a 2–4 layer draft head, as in EAGLE or Medusa) and the measured τ = 2.5 at k = 2.3 would give about 2.5 / 1.23 ≈ 2× speed-up. A smaller model from the same family does not reach that, because Qwen3-0.6B keeps all 28 layers.</p>
+<h3 id="C2-inferences">C2 inferences<a class="anchor-link" href="#C2-inferences">¶</a></h3><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>tok/s</th>
+<th>Speed vs greedy</th>
+<th>Identical to greedy</th>
+<th>ROUGE-L vs greedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Greedy, no draft</td>
+<td>19.0</td>
+<td>1.00×</td>
+<td>3/3</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>Speculative, draft length 20 (default)</td>
+<td>9.6</td>
+<td>0.51×</td>
+<td>0/3</td>
+<td>0.69</td>
+</tr>
+<tr>
+<td>Speculative, draft length 3</td>
+<td>13.2</td>
+<td>0.69×</td>
+<td>0/3</td>
+<td>0.82</td>
+</tr>
+<tr>
+<td>Speculative, draft length 5</td>
+<td>12.8</td>
+<td>0.67×</td>
+<td>0/3</td>
+<td>0.87</td>
+</tr>
+<tr>
+<td>Prompt lookup (10 tokens)</td>
+<td>18.5</td>
+<td>0.97×</td>
+<td>0/3</td>
+<td>0.60</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>τ</th>
+<th>k</th>
+<th>α</th>
+<th>Predicted speed-up</th>
+<th>Measured speed-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k = 3</td>
+<td>2.47</td>
+<td>2.32</td>
+<td>0.75</td>
+<td>0.74</td>
+<td>0.71</td>
+</tr>
+<tr>
+<td>k = 5</td>
+<td>2.76</td>
+<td>2.97</td>
+<td>0.76</td>
+<td>0.70</td>
+<td>0.71</td>
+</tr>
+<tr>
+<td>k = 20</td>
+<td>2.98</td>
+<td>4.54</td>
+<td>0.72</td>
+<td>0.54</td>
+<td>0.57</td>
+</tr>
+<tr>
+<td>Prompt lookup</td>
+<td>1.15</td>
+<td>0</td>
+<td>n/a</td>
+<td>1.15</td>
+<td>1.18</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Speculative decoding made generation slower.</strong> The best setting (k = 3) reached 0.69× of plain greedy, so a 150-token answer took about 11 s instead of 8 s. An earlier run of the same benchmark showed the same pattern (0.56× for the default, 0.78× for k = 3).</li>
+<li><strong>Cause: the draft is as expensive as the target.</strong> Measured alone, both generate 19.4 tok/s, so the cost ratio is c = 1.00. The draft has 28 layers like the target (only its hidden size is smaller, 1024 vs 2048), and at batch size 1 the time per token is set by the number of layers, not their width. With c = 1 the speed-up τ / (1 + k) cannot exceed 1, even at full acceptance (τ = k + 1).</li>
+<li><strong>The draft itself is good.</strong> It agrees with the target on 72% to 76% of tokens (α), and each target pass yields 2.5 to 3.0 tokens; the slowdown comes entirely from the draft's cost. The formula predicts the measurements closely (0.74 vs 0.71, 0.70 vs 0.71, 0.54 vs 0.57).</li>
+<li><strong>Longer drafts lose.</strong> τ grows slowly (2.47 to 2.98) while the draft steps grow faster (2.3 to 4.5). The mean draft length stays below the setting, most likely because drafting stops when the draft's confidence drops (<code>assistant_confidence_threshold</code>) or near the token limit.</li>
+<li><strong>Prompt lookup is the only method that helps.</strong> It has no draft cost (k = 0), so every accepted token is a gain: 1.15 tokens per pass, 1.15× predicted, 1.18× measured. The benchmark run above gave 0.97× and an earlier run 1.12×, so the real gain is small (about 15%) and limited to answers that restate the question.</li>
+<li><strong>Memory.</strong> Target and draft together peak at 4.76 GiB, well inside 8 GB; this peak includes loading the draft, so it is an upper bound.</li>
+<li><strong>Quality: no output is identical to greedy, but the difference is numerical.</strong> Plain greedy is reproducible (C1 and C2 greedy outputs match exactly). The speculative answers follow greedy for the first 50 to 490 characters, then diverge at a near-tie ("Check" vs "Verify"; bold vs plain "peered virtual network"; "Image Pull Secret" vs "Image Pull Policy"). Prompt lookup diverges the same way without a draft model, so the cause is the multi-token verification pass: it uses different bf16 kernels than single-token decoding, the logits differ in the last bits, and a near-tie can flip. Style and advice stay the same; bit-exact answers would need fp32 verification or a fixed batch shape.</li>
+</ul>
+<p><strong>Conclusion.</strong> Speculative decoding with Qwen3-0.6B is not worth deploying for Qwen3-1.7B on this GPU. A draft with c ≈ 0.1, such as a 2 to 4 layer draft head (EAGLE, Medusa), would give about 2.5 / 1.23 ≈ 2× speed-up at the measured τ = 2.5 and k = 2.3.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=30e56058">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cbcd6550">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="C3-%E2%80%94-4-bit-quantization-and-production-cost">C3 — 4-bit quantization and production cost<a class="anchor-link" href="#C3-%E2%80%94-4-bit-quantization-and-production-cost">¶</a></h3><p>All three configurations run the 10 benchmark prompts with <strong>greedy decoding</strong>. Greedy is the best strategy from our C1 results: it is the only column of the C1 comparison table without a factual error, and it is deterministic, so the same ticket always gets the same answer. This agrees with the spec's guidance that factual domains "benefit from Greedy or low-temperature sampling".</p>
+<h2 id="C3.-4-bit-quantization-and-production-cost">C3. 4-bit quantization and production cost<a class="anchor-link" href="#C3.-4-bit-quantization-and-production-cost">¶</a></h2><p>All configurations run the 10 benchmark prompts with greedy decoding, the best strategy from C1: it is the only C1 column without a factual error and is deterministic, in line with the spec's guidance that factual domains "benefit from Greedy or low-temperature sampling".</p>
 <table>
 <thead>
 <tr>
@@ -14232,23 +14113,23 @@ tokens per target pass, plain greedy: 1.0
 </thead>
 <tbody>
 <tr>
-<td>bfloat16 (Part A baseline)</td>
+<td>bfloat16 (A2 baseline)</td>
 <td>1.7B bf16</td>
-<td>—</td>
+<td>None</td>
 </tr>
 <tr>
 <td>4-bit NF4</td>
-<td>1.7B NF4 (<code>BNB_CONFIG</code>)</td>
-<td>—</td>
+<td>1.7B NF4</td>
+<td>None</td>
 </tr>
 <tr>
 <td>4-bit + speculative</td>
 <td>1.7B NF4</td>
-<td>0.6B bf16, the fastest draft length measured in C2</td>
+<td>0.6B bf16, draft length 3 (fastest in C2)</td>
 </tr>
 </tbody>
 </table>
-<p>The draft stays in bf16: it is small, and 4-bit kernels are slower per token at batch size 1 (see the result below), which would make the draft even more expensive. Peak VRAM is reset after each configuration's models are loaded, so it measures inference (weights + KV cache + activations) for every model in memory, and the same way for all three rows. (The final review found the unused C2 draft was also in memory, adding 1.11 GiB to every row; see the C3 inferences.)</p>
+<p>The draft stays in bf16: it is small, and 4-bit kernels are slower per token at batch size 1, which would make the draft even more expensive. Peak VRAM is reset after each configuration's models are loaded.</p>
 </div>
 </div>
 </div>
@@ -14583,68 +14464,13 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=150244bc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=56cadc9d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="C3-inferences">C3 inferences<a class="anchor-link" href="#C3-inferences">¶</a></h4><table>
-<thead>
-<tr>
-<th>Configuration</th>
-<th>Peak VRAM (GiB), as measured</th>
-<th>Peak VRAM (GiB), corrected</th>
-<th>Throughput (tok/s)</th>
-<th>Mean latency per answer (s)</th>
-<th>Cost / 1M tokens (₹)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>bfloat16 (Part A baseline)</td>
-<td>4.35</td>
-<td>3.24</td>
-<td>19.6</td>
-<td>7.66</td>
-<td><strong>49.62</strong></td>
-</tr>
-<tr>
-<td>4-bit NF4 quantized</td>
-<td>2.47</td>
-<td><strong>1.35</strong></td>
-<td>15.4</td>
-<td>9.73</td>
-<td>63.05</td>
-</tr>
-<tr>
-<td>4-bit + speculative decoding (draft length 3)</td>
-<td>3.60</td>
-<td>2.49</td>
-<td>13.1</td>
-<td>11.44</td>
-<td>74.17</td>
-</tr>
-</tbody>
-</table>
-<p>"As measured" is the code output above; "corrected" is the C3 addition's measurement without the unused C2 draft (explained below).</p>
-<p>10 prompts × 150 tokens = 1,500 tokens per configuration, greedy decoding. VRAM here is in GiB (<code>max_memory_allocated() / 1024**3</code>); A2 and B2 divide by 10⁹, so multiply by 1.074 to compare (bf16 4.35 GiB = 4.67 GB). Cost uses the spec formula at the T4 rate of ₹3.50/hour; the throughput was measured on an RTX 4070 Laptop GPU, so the rupee values are relative, not a T4 quote. Costs are computed from the unrounded throughput, so recomputing from the rounded table value can differ by a few paise (19.6 tok/s gives ₹49.60, the table shows ₹49.62 from the unrounded 19.594 tok/s).</p>
-<p><strong>VRAM: every value in this table is 1.11 GiB too high.</strong> The C3 addition below found a measurement error: the C2 draft model was still referenced by <code>C2_CONFIGS</code>, so <code>del draft</code> (and the code comment "only the target counts") did not free it, and its 1.11 GiB of bf16 weights is counted in every row here and in the extension. The differences between rows are unaffected. Measured without it, the peaks are 3.24 GiB (bf16), 1.35 GiB (4-bit) and 2.49 GiB (4-bit + speculative), so <strong>4-bit cuts peak memory by 58%</strong> (3.24 → 1.35 GiB). Not 75%: NF4 stores the linear-layer weights in 4 bits plus scaling constants, but the embedding table, the layer norms and the KV cache and activations stay in bf16. Loading the 4-bit model briefly needs 3.31 GiB while bitsandbytes quantizes each weight; the table counts inference only. Adding the bf16 draft costs about 1.1 GiB (2.49 GiB corrected, 3.60 in the table).</p>
-<p><strong>Throughput: 4-bit is 21% slower</strong> (19.6 → 15.4 tok/s), and so 27% more expensive per token. Decoding streams every weight once per token, so a memory-bound decoder would run at bandwidth ÷ weight size. Here 19.6 tok/s × 3.4 GB of bf16 weights uses only about 67 GB/s of the GPU's 256 GB/s: at batch size 1, Hugging Face <code>generate()</code> is limited by fixed per-layer work (kernel launches and Python overhead for 28 layers), not by memory bandwidth. NF4 cuts memory traffic, which is not the limit here, and adds a dequantize step to every linear layer, which is more fixed work per token, so it is slower. 4-bit pays off when a model does not fit in bf16, or at larger batch sizes and model sizes where decoding becomes bandwidth-bound. The C3 addition below measures the bandwidth used for each configuration. Adding speculative decoding makes it slower again (13.1 tok/s), for the reasons in C2.</p>
-<p><strong>Quality.</strong> None of the 10 answers is identical to bf16 (mean ROUGE-L 0.53 for 4-bit, 0.53 for 4-bit + speculative). The answers keep the same structure and the same kind of advice; the side-by-side example above shows the three versions of prompt 2 starting with the same "Verify the Peering Configuration" step. Quantization adds small wording errors: the 4-bit answer says "both VMs must be in the same peering network", which is not an Azure concept. Ten answers cut off at 150 tokens are too few to measure a small quality drop; ROUGE-L only shows that the wording changes.</p>
-<p><strong>Run-to-run variation.</strong> A2 recommended repeating each timing and reporting the median; instead the whole of Part C was run twice, and both runs are reported here. The first run (v2 notebook) measured bf16 at 26.0 tok/s and 4-bit at 22.6 tok/s (₹37.45 and ₹42.99 per 1M tokens). This run is slower for every configuration while producing the same text (bf16 −24.6%, 4-bit −31.9%), which points to the laptop GPU's power and thermal state. The ranking of the configurations is the same in both runs, but the size of the 4-bit penalty is not stable (13% in the first run, 21% here). The C3 addition below repeats every configuration 3 times.</p>
-<p><strong>Recommendation.</strong> We would deploy the <strong>bfloat16 model without speculative decoding</strong>: it is the cheapest (₹49.62 per 1M tokens, against ₹63.05 for 4-bit and ₹74.17 for 4-bit + speculative) and the fastest, and at 3.24 GiB (corrected in the C3 addition; 4.35 in the table) it already fits comfortably on an 8 GB or 16 GB (T4) GPU. 4-bit is worth it only if memory is the constraint, for example to run several model copies on one GPU, at a 27% higher cost per token and small wording changes. Speculative decoding with the 0.6B draft adds cost in every configuration we measured and should not be used.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=808e0dde">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="C3-addition-%E2%80%94-repeated-timings,-prefill-vs-decode,-and-memory-(final-review)">C3 addition — repeated timings, prefill vs decode, and memory (final review)<a class="anchor-link" href="#C3-addition-%E2%80%94-repeated-timings,-prefill-vs-decode,-and-memory-(final-review)">¶</a></h4><p>The C3 table timed each configuration once. Here each configuration runs the 10 benchmark prompts <strong>3 times</strong> (greedy, 150 new tokens, after a warm-up), and the median is reported with the range. The two inference phases are separated: <strong>prefill</strong> is timed as the latency to the first token (<code>max_new_tokens=1</code>), and the <strong>decode</strong> rate is (new tokens − 1) ÷ (time − prefill time). <strong>Weights-only memory</strong> is <code>get_memory_footprint()</code>. Decode streams every weight once per token, so weights × decode rate is the memory bandwidth actually used, compared with the GPU's 256 GB/s. All VRAM values are GiB. Speculative decoding uses k = 3, the fastest setting in C2.</p>
+<h3 id="Repeated-timings,-prefill-and-decode,-memory">Repeated timings, prefill and decode, memory<a class="anchor-link" href="#Repeated-timings,-prefill-and-decode,-memory">¶</a></h3><p>The run above times each configuration once. Here each configuration runs the 10 prompts 3 times after a warm-up, and the median and range are reported. Prefill is timed as the time to the first token (<code>max_new_tokens=1</code>); the decode rate is (new tokens - 1) / (time - prefill). Weights-only memory is <code>get_memory_footprint()</code>, and weights × decode rate gives the memory bandwidth actually used, compared with the GPU's 256 GB/s. Speculative decoding uses k = 3.</p>
 </div>
 </div>
 </div>
@@ -14908,13 +14734,13 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b4471ddf">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d93d4d8d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h5 id="Quality-of-the-4-bit-answers:-command-validity">Quality of the 4-bit answers: command validity<a class="anchor-link" href="#Quality-of-the-4-bit-answers:-command-validity">¶</a></h5><p>The same command check as in the B3 addition, on the 10 C3 answers of each configuration (<code>outputs/c3_outputs.csv</code>).</p>
+<h4 id="Command-validity-of-the-C3-answers">Command validity of the C3 answers<a class="anchor-link" href="#Command-validity-of-the-C3-answers">¶</a></h4><p>The B3 command check, applied to the 10 C3 answers of each configuration.</p>
 </div>
 </div>
 </div>
@@ -14999,29 +14825,67 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=daa6ae58">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dbbd15c8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="C3-addition-%E2%80%94-inferences">C3 addition — inferences<a class="anchor-link" href="#C3-addition-%E2%80%94-inferences">¶</a></h4><p><strong>1. Repeated timings confirm the C3 ranking.</strong> With the median of 3 runs, bf16 runs at 19.6 tok/s (range 19.0–20.0), 4-bit NF4 at 16.8 (16.8–17.2) and 4-bit + speculative at 14.8 (14.2–14.9). The ranges do not overlap, so the ranking is not noise. The 4-bit penalty is 14% here, against 21% in C3 and 13% in the first run: the ranking is stable, but the size of the penalty varies with the laptop's power and thermal state by several percentage points.</p>
-<p><strong>2. Cost.</strong> At the T4 rate (₹3.50/hour) bf16 costs <strong>₹49.60</strong> per 1M tokens, 4-bit ₹57.87 (+17%) and 4-bit + speculative ₹65.69 (+32%). At the A100 rate (₹12.00/hour) the same speeds give ₹170.07, ₹198.41 and ₹225.23. Both use the laptop's speed; an A100 would run faster, so the A100 figures are an upper bound, and only the ratios between configurations carry over.</p>
-<p><strong>3. Decoding here is limited by per-layer overhead, not memory bandwidth.</strong> Prefill (reading the prompt) takes 56 ms in bf16 and 69 ms in 4-bit, under 1% of a 7.7 s answer, so decode speed decides the cost. bf16 decoding reads its 3.20 GiB of weights at 67 GB/s, about a quarter of the GPU's 256 GB/s. 4-bit reads only 1.24 GiB per token (22 GB/s) and is still slower: if bandwidth were the limit, reading 61% fewer bytes would make it faster. The time per token is set by the fixed work in each of the 28 layers (kernel launches and Python overhead in <code>generate()</code>), and NF4 adds a dequantize step to every linear layer.</p>
-<p><strong>4. VRAM, corrected.</strong> Peak VRAM during generation is <strong>3.24 GiB</strong> for bf16, <strong>1.35 GiB</strong> for 4-bit (−58%) and 2.49 GiB for 4-bit + speculative. The weights alone are 3.20, 1.24 and 2.35 GiB, so the KV cache and activations for one 150-token answer add only 0.04–0.14 GiB. Every value in the C3 table is exactly 1.11 GiB higher (4.35, 2.47, 3.60). That is the size of the 0.6B draft in bf16 (2.35 − 1.24 = 1.11 GiB): in Part C the C2 draft was still referenced by <code>C2_CONFIGS</code>, so <code>del draft</code> did not free it, and its unused weights were counted in every C3 and extension row. The differences between rows, and so the conclusions, are unaffected; the absolute values above are the correct ones.</p>
-<p><strong>5. Quality.</strong> The 10 C3 answers contain too few commands (1 for bf16, 2 for 4-bit, 5 for 4-bit + speculative) to compare command validity between configurations; the C3 comparison by ROUGE-L and reading stays the quality evidence.</p>
-<p><strong>Recommendation (unchanged).</strong> Deploy bf16 without speculative decoding: cheapest and fastest in every run, and 3.24 GiB fits easily on a 16 GB T4. 4-bit is worth it only when memory is the limit: at 1.35 GiB, about ten copies would fit on one T4 instead of four, at about 17% higher cost per token.</p>
+<h3 id="C3-inferences">C3 inferences<a class="anchor-link" href="#C3-inferences">¶</a></h3><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Peak VRAM (GiB)</th>
+<th>Throughput, median of 3 (tok/s)</th>
+<th>Cost / 1M tokens, T4 (₹)</th>
+<th>Cost / 1M tokens, A100 (₹)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bfloat16 (A2 baseline)</td>
+<td>3.24</td>
+<td><strong>19.6</strong></td>
+<td><strong>49.60</strong></td>
+<td><strong>170.07</strong></td>
+</tr>
+<tr>
+<td>4-bit NF4 quantized</td>
+<td><strong>1.35</strong></td>
+<td>16.8</td>
+<td>57.87</td>
+<td>198.41</td>
+</tr>
+<tr>
+<td>4-bit + speculative decoding (draft length 3)</td>
+<td>2.49</td>
+<td>14.8</td>
+<td>65.69</td>
+<td>225.23</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommendation.</strong> We would deploy the <strong>bf16 model without speculative decoding</strong>: it is the cheapest at ₹49.60 per 1M tokens (T4 rate), against ₹57.87 for 4-bit and ₹65.69 for 4-bit + speculative, and the fastest. At 3.24 GiB it fits easily on a 16 GB T4, so 4-bit is worth it only when memory is the constraint (about ten model replicas per T4 instead of four), at about 17% higher cost per token and with small wording changes.</p>
+<ul>
+<li><strong>VRAM: 4-bit cuts peak memory by 58%</strong> (3.24 to 1.35 GiB). Not 75%: NF4 quantizes the linear-layer weights (plus scaling constants), while embeddings, norms, KV cache and activations stay in bf16. The weights alone take 3.20, 1.24 and 2.35 GiB, so the KV cache and activations add only 0.04 to 0.14 GiB per 150-token answer. Loading the 4-bit model briefly peaks at 3.31 GiB while bitsandbytes quantizes the weights. The draft adds 1.11 GiB.</li>
+<li><strong>The single-run table above reports every peak 1.11 GiB higher</strong> (4.35, 2.47 and 3.60 GiB). The C2 draft was still referenced by <code>C2_CONFIGS</code>, so <code>del draft</code> did not free it, and its 1.11 GiB of bf16 weights were counted in every row. The differences between rows are unaffected; the repeated run measures without it.</li>
+<li><strong>Throughput: 4-bit is slower.</strong> 16.8 vs 19.6 tok/s (14% slower) in the repeated run, 15.4 vs 19.6 tok/s (21%) in the single run. The ranges of the 3 repeats do not overlap (bf16 19.0 to 20.0, NF4 16.8 to 17.2, NF4 + speculative 14.2 to 14.9), so the ranking is not noise, but the size of the penalty varies with the laptop's thermal state (13% to 21% across runs).</li>
+<li><strong>Decoding is overhead-bound, not bandwidth-bound.</strong> Prefill takes 56 ms (bf16) and 69 ms (NF4), under 1% of a 7.7 s answer, so the decode phase sets the cost. bf16 decoding streams its 3.20 GiB of weights at 67 GB/s, about a quarter of the GPU's 256 GB/s. NF4 reads 61% fewer bytes per token (22 GB/s) and is still slower, which would be impossible if bandwidth were the limit. At batch size 1, Hugging Face <code>generate()</code> is bound by fixed per-layer work (kernel launches and Python overhead) across 28 layers, and NF4 adds a dequantization step to every linear layer. 4-bit pays off when a model does not fit in bf16, or at larger batch sizes where decoding becomes bandwidth-bound.</li>
+<li><strong>Speculative decoding</strong> stays slower on top of 4-bit (14.8 tok/s), for the reasons found in C2.</li>
+<li><strong>Quality.</strong> No 4-bit answer is identical to bf16 (mean ROUGE-L 0.53 for both 4-bit configurations), but structure and advice stay the same: the prompt 2 example starts with the same "Verify the Peering Configuration" step in all three versions. Quantization adds small wording errors, such as "both VMs must be in the same peering network", which is not an Azure concept. The C3 answers contain too few commands (1, 2 and 5) to compare command validity between configurations.</li>
+<li><strong>Cost assumptions.</strong> The costs apply the spec formula to throughput measured on the RTX 4070 Laptop GPU, so only the ratios between configurations transfer to a T4 or an A100; an A100 would run faster, so its figures are an upper bound. The single run gave ₹49.62, ₹63.05 and ₹74.17 (computed from unrounded throughput), and an earlier run measured bf16 at 26.0 tok/s and 4-bit at 22.6 tok/s, with the same ranking in both.</li>
+</ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a3dbc73a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0df1c42f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Optional-extension-(no-marks)-%E2%80%94-fine-tuned-adapter-+-4-bit-+-speculative-decoding">Optional extension (no marks) — fine-tuned adapter + 4-bit + speculative decoding<a class="anchor-link" href="#Optional-extension-(no-marks)-%E2%80%94-fine-tuned-adapter-+-4-bit-+-speculative-decoding">¶</a></h3><p>The realistic production stack: the B2 v4 adapter (<code>outputs/adapter_b/</code>) on the 4-bit base, with the 0.6B base draft. The draft has no adapter, so it predicts the <em>base</em> model's verbose style while the target now writes short numbered steps; this measures how much that mismatch costs.</p>
+<h2 id="Extension:-adapter-+-4-bit-+-speculative-decoding">Extension: adapter + 4-bit + speculative decoding<a class="anchor-link" href="#Extension:-adapter-+-4-bit-+-speculative-decoding">¶</a></h2><p>The realistic production stack: the B2 adapter on the 4-bit base, with the base 0.6B model as the draft. The draft has no adapter, so it predicts the base model's verbose style while the target writes short numbered steps.</p>
 </div>
 </div>
 </div>
@@ -15166,19 +15030,19 @@ tokens per target pass, plain greedy: 1.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f19ff448">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6c17082d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Optional-extension-inferences">Optional extension inferences<a class="anchor-link" href="#Optional-extension-inferences">¶</a></h4><table>
+<h3 id="Extension-inferences">Extension inferences<a class="anchor-link" href="#Extension-inferences">¶</a></h3><table>
 <thead>
 <tr>
 <th>Configuration</th>
 <th>Peak VRAM (GiB)</th>
 <th>Throughput (tok/s)</th>
-<th>Mean latency per answer (s)</th>
+<th>Latency per answer (s)</th>
 <th>Cost / 1M tokens (₹)</th>
 <th>Tokens for 10 answers</th>
 </tr>
@@ -15210,14 +15074,15 @@ tokens per target pass, plain greedy: 1.0
 </tr>
 </tbody>
 </table>
+<p>The VRAM values here include the unused 1.11 GiB C2 draft (see C3); the differences between rows are correct.</p>
 <ul>
-<li><strong>VRAM: the adapter is almost free.</strong> Adapter B adds 3.2M parameters, about 0.01 GiB. Like the C3 table, every VRAM value here includes the unused 1.11 GiB C2 draft (see the C3 addition); the differences between rows are correct.</li>
-<li><strong>Throughput: the adapter is 19% slower per token</strong> (15.4 → 12.5 tok/s). The LoRA matrices are not merged, so every <code>q_proj</code> and <code>v_proj</code> call runs two extra small matrix multiplications, the same overhead seen in B3. Merging is the fix, but a LoRA cannot be merged into NF4 weights directly: the adapter would be merged into the bf16 model, which could then be quantized again.</li>
-<li><strong>Cost per answer is what the user sees, and it goes down.</strong> Per 1M tokens the adapter looks 23% more expensive, but it writes shorter answers: 1,157 tokens for 10 answers against 1,500, because several answers end with their last step before the 150-token limit, while every base answer is cut off mid-sentence and would need 300+ tokens to finish (B3). The mean latency per answer is lower (9.25 s vs 9.73 s), and the answer is a complete list of numbered steps.</li>
-<li><strong>Speculative decoding is slower again</strong> (11.2 tok/s), and it changes the output (1,226 tokens instead of 1,157). The draft is the base 0.6B model without an adapter, so it predicts the base model's verbose, markdown style while the tuned target writes short numbered steps; we expected fewer accepted draft tokens. The measurement does not show that: speculative decoding cost 10% of the speed with the adapter (12.5 → 11.2 tok/s) and 15% without it (15.4 → 13.1 tok/s). The acceptance rate was not measured, so the effect of the style mismatch is unknown; either way the draft makes generation slower.</li>
-<li><strong>Quality.</strong> The example answer (prompt 2) has the B3 format, five numbered plain-text steps, but its content is generic ("Verify that the VMs are configured to allow traffic") and step 3 mentions gateways and load balancers, which a peering problem does not need. This matches the B3 finding that Adapter B learned the format, not the facts.</li>
+<li><strong>VRAM: the adapter is almost free.</strong> Adapter B adds 3.2M parameters, about 0.01 GiB.</li>
+<li><strong>Throughput: the unmerged adapter is 19% slower per token</strong> (15.4 to 12.5 tok/s), because every <code>q_proj</code> and <code>v_proj</code> call adds two small matmuls. Merging removes this, but a LoRA cannot be merged into NF4 weights directly: it would be merged into the bf16 model, which is then quantized again.</li>
+<li><strong>Cost per answer goes down.</strong> Per 1M tokens the adapter is 23% more expensive, but it writes shorter, complete answers: 1,157 tokens for 10 answers against 1,500, and a lower latency per answer (9.25 s vs 9.73 s). Every base answer is cut off at the limit.</li>
+<li><strong>Speculative decoding is slower again</strong> (11.2 tok/s, 10% slower; 15% without the adapter) and changes the output (1,226 tokens). The acceptance rate was not measured for this pair, so the effect of the style mismatch is unknown; either way the draft makes generation slower.</li>
+<li><strong>Quality.</strong> The example answer has the B3 format (five numbered plain-text steps) but generic content, and step 3 mentions gateways and load balancers, which a peering problem does not need: the same "format, not facts" pattern as in B3.</li>
 </ul>
-<p><strong>Conclusion.</strong> For the realistic production stack, the fine-tuned adapter matters far more than the inference optimizations: it changes the answer from a cut-off markdown guide to a complete Tier-1 reply, at slightly lower latency per answer. The best measured configuration would be the adapter merged into the bf16 model, without speculative decoding. We did not measure that combination.</p>
+<p><strong>Conclusion.</strong> The fine-tuned adapter matters more than the inference optimizations: it turns a cut-off markdown guide into a complete Tier-1 reply at slightly lower latency per answer. The best candidate is the adapter merged into the bf16 model without speculative decoding, which we did not measure.</p>
 </div>
 </div>
 </div>
