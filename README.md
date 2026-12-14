@@ -24,8 +24,9 @@ Submission files for Assignment 1B (Domain LLM Adaptation & Production Optimizat
 ```
 pip uninstall -y torchvision torchaudio
 pip install --extra-index-url https://download.pytorch.org/whl/cu126 "torch==2.10.0+cu126" transformers==5.23.0 peft==0.22.0 trl==1.18.2 bitsandbytes==0.50.2 accelerate datasets "jinja2>=3.1" "numpy>=2.1,<2.4" scipy pandas matplotlib langdetect datasketch rouge-score pymupdf ipykernel
+pip uninstall -y triton
 ```
 
-The `cu126` build of torch runs on NVIDIA drivers from 525 upward (CUDA 12.x); newer default builds need a newer driver. torchvision and torchaudio are removed because transformers imports them whenever they are installed, and a copy built for a different torch fails on import. Set `HF_HOME` to a disk with about 6 GB free before the first model download.
+The `cu126` build of torch runs on NVIDIA drivers from 525 upward (CUDA 12.x); newer default builds need a newer driver. torchvision and torchaudio are removed because transformers imports them whenever they are installed, and a copy built for a different torch fails on import. Triton is removed because TRL uses it for the training loss when present and it needs a C compiler; without it TRL uses its plain PyTorch path. Set `HF_HOME` to a disk with about 6 GB free before the first model download.
 
 Then open the notebook and run all cells. GPUs with native bf16 (compute capability 8.0 or higher, e.g. A100, L4, RTX 30/40) train in bf16; older GPUs such as the T4 train in fp16.
