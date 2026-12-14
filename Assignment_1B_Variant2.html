@@ -7913,6 +7913,14 @@ stored) and a Hugging Face sign-in warning.</p>
 <td>C: LoRA r=32, alpha=32, <code>q_proj</code>, <code>v_proj</code>, <code>o_proj</code>, dropout 0</td>
 </tr>
 <tr>
+<td>B2 training</td>
+<td>TRL <code>SFTTrainer</code> with completion-only loss; lr 1.42e-3, cosine with 7% warmup; batch 4 × 2 accumulation = 8; epoch 12 of a 20-epoch schedule (456 steps); max length 1024; <code>paged_adamw_8bit</code></td>
+</tr>
+<tr>
+<td>Benchmark settings</td>
+<td>Warm-up generation before each timed configuration; peak-VRAM counter reset per configuration; <code>torch.cuda.synchronize()</code> around every <code>generate()</code>; C3 and the extension run the 10 prompts 3 times and report the median</td>
+</tr>
+<tr>
 <td>Cost</td>
 <td>(1,000,000 ÷ tok/s) ÷ 3600 × hourly rate; ₹3.50 (T4) and ₹12.00 (A100). Speeds are measured on the GPU this notebook ran on</td>
 </tr>
@@ -8723,7 +8731,7 @@ Largest reduction: Deduplication (123 pages)
 <ul>
 <li><strong>Largest reduction: deduplication</strong> (123 pages, 27 documents). The Windows and Linux VM sections publish about 30 of the same articles, saved as identical PDFs; the VM folder drops from 145 PDFs to 115 files.</li>
 <li><strong>Largest change in text: artifact cleanup</strong> (294,909 characters, 11%), all of it page furniture (callout icons, "Expand table", the feedback block), not content. Footer removal took another 34,889.</li>
-<li><strong>Length filter</strong> removed 62 pages (stubs, image-only pages and link lists) and 9 documents under 1,000 characters.</li>
+<li><strong>Length filter</strong> removed 62 pages (stubs, image-only pages and link lists) and 9 documents under 1,000 characters (about 150 words: too little text to ground even one multi-step troubleshooting pair).</li>
 <li><strong>Language filter</strong> removed nothing: every source is en-us Microsoft Learn, so the filter is a safeguard, not a cleaning step here.</li>
 <li><strong>Reproducible:</strong> all 218 cleaned files are byte-identical to the submitted <code>domain_corpus/</code>. Networking has 60 of the 218 files but the longest articles, so B1 balances topics by pair targets, not text volume.</li>
 </ul>
@@ -9896,7 +9904,7 @@ Five samples:
 </thead>
 <tbody>
 <tr>
-<td>Generated from 219 excerpts (191 full run + 28 top-up)</td>
+<td>Generated from 224 sampled excerpts (196 full run + 28 top-up; 5 returned no pairs)</td>
 <td>758</td>
 </tr>
 <tr>
@@ -10708,7 +10716,7 @@ Loss on 37 of 82 tokens:
 </tbody>
 </table>
 <ul>
-<li><strong>Run:</strong> 456 optimizer steps in 5.3 min on the A100, 5.37 GiB peak VRAM; 10.1M trainable parameters (0.58% of 1.73B). The 4-bit base with the adapter needs 1.95 GiB after loading: the NF4 weights take 1.24 GiB, and <code>prepare_model_for_kbit_training</code> keeps the embeddings and norms in fp32 for stable training.</li>
+<li><strong>Run:</strong> 456 optimizer steps in 5.3 min on the A100, 5.37 GiB peak VRAM; 10.1M trainable parameters (0.58% of 1.73B). The 4-bit base with the adapter needs 1.95 GiB after loading: the NF4 weights take 1.24 GiB, and <code>prepare_model_for_kbit_training</code> casts the non-quantized weights (embeddings, norms) to fp32 for stable training.</li>
 <li><strong>Masking works:</strong> the printed example puts the loss on 37 of its 82 tokens, the answer and <code>&lt;|im_end|&gt;</code> only; the question and the empty <code>&lt;think&gt;</code> block that <code>enable_thinking=False</code> inserts carry no loss.</li>
 <li><strong>The spec's "expected effect" for C:</strong> the most capacity of the three adapters (r=32 on three projections, 3.1× the trainable parameters of Adapter B); B3 shows the quality gain, and the extension shows the slower unmerged inference.</li>
 <li><strong>Overfitting by eval loss.</strong> Eval loss is lowest after epoch 1 and rises to 3.77 while train loss falls to 0.007: 10M parameters memorise 302 short answers (about 31K answer tokens) seen 12 times.</li>
@@ -11752,7 +11760,7 @@ answer.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Analysis (about 100 words).</strong> We would deploy <strong>greedy decoding</strong>. Tier-1 troubleshooting needs one repeatable answer per ticket, and greedy is deterministic and the fastest (34.3 tok/s average). Speed barely separates the strategies (32.0 to 34.3 tok/s): choosing a token is cheap next to a forward pass through 28 layers, and 4-beam search costs only 7% at batch size 1. Sampling added factual errors: in 8 of the 15 sampled answers it said the scheduler or API server pulls images, or that peered VMs must share a resource group. Greedy made one error (prompt 3). Beam search and temperature 0.3 made none here; beam search is the deterministic alternative when 7% speed is affordable, but 3 prompts cannot separate it from greedy.</p>
+<p><strong>Analysis (about 100 words).</strong> We would deploy <strong>greedy decoding</strong>. Tier-1 troubleshooting needs one repeatable answer per ticket, and greedy is deterministic and the fastest (34.3 tok/s). Speed barely separates the strategies (32.0 to 34.3 tok/s); 4-beam search costs only 7% at batch size 1. Sampling added factual errors: 8 of the 15 sampled answers claimed the scheduler or API server pulls images, or that peered VMs must share a resource group. Greedy made one error (prompt 3, blaming <code>imagePullPolicy</code>); beam search made none and is the deterministic alternative if 7% speed is affordable, though 3 prompts cannot separate the two.</p>
 <p><strong>Limit of decoding.</strong> All 21 answers spend their 150 tokens on introductions and headings (distinct-2 above 0.9, none finishes), so no strategy fixes the base model's style; that needs the adapter (B3).</p>
 </div>
 </div>
