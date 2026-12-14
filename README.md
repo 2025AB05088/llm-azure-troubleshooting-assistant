@@ -1,6 +1,6 @@
 # Assignment 1B, Variant 2: Azure Troubleshooting Assistant
 
-Submission files for Assignment 1B (Domain LLM Adaptation & Production Optimization): `Qwen/Qwen3-1.7B` fine-tuned with QLoRA (Adapter B) as a Tier-1 Azure support assistant for Virtual Machines, Networking and AKS.
+Submission files for Assignment 1B (Domain LLM Adaptation & Production Optimization): `Qwen/Qwen3-1.7B` fine-tuned with QLoRA (Adapter C) as a Tier-1 Azure support assistant for Virtual Machines, Networking and AKS.
 
 | Member | Name | Roll number |
 |---|---|---|
@@ -16,3 +16,13 @@ Submission files for Assignment 1B (Domain LLM Adaptation & Production Optimizat
 | 3 | Instruction dataset used for fine-tuning (`instruction`, `response`) | [`instruction_dataset.jsonl`](instruction_dataset.jsonl) (378 pairs) |
 | 4 | Cleaned domain corpus | [`domain_corpus/`](domain_corpus/) (218 `.txt` files) |
 | 5 | Custom-variant template | [`Custom_Variant_Template_Azure.pdf`](Custom_Variant_Template_Azure.pdf) |
+
+## Running everything in one session
+
+[`final_run_member3_v1.ipynb`](final_run_member3_v1.ipynb) runs Parts A to C and the extension top to bottom on one CUDA GPU. It reads the 254 source PDFs in `raw_pdfs/` and the logged B1 generation and review files in `outputs/`, and it writes every result to `outputs/final_run/`.
+
+```
+pip install transformers==5.23.0 peft==0.22.0 trl==1.18.2 bitsandbytes==0.50.2 accelerate datasets langdetect datasketch rouge-score pymupdf matplotlib pandas
+```
+
+Then open the notebook and run all cells. GPUs with native bf16 (compute capability 8.0 or higher, e.g. A100, L4, RTX 30/40) train in bf16; older GPUs such as the T4 train in fp16.
