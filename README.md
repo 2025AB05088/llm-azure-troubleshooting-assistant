@@ -19,7 +19,7 @@ Submission files for Assignment 1B (Domain LLM Adaptation & Production Optimizat
 
 ## Running everything in one session
 
-[`final_run_member3_v1.ipynb`](final_run_member3_v1.ipynb) runs Parts A to C and the extension top to bottom on one CUDA GPU. It reads the 254 source PDFs in `raw_pdfs/` and the logged B1 generation and review files in `outputs/`, and it writes every result to `outputs/final_run/`.
+[`final_run_member3_v1.ipynb`](final_run_member3_v1.ipynb) runs Parts A to C and the extension top to bottom on one CUDA GPU. It reads the 254 source PDFs in `raw_pdfs/` and the logged B1 generation and review files in `outputs/`, and it writes every result to `outputs/final_run/`. `Assignment_1B_Variant2.ipynb` is this notebook as executed on an NVIDIA A100 80 GB (Python 3.11, torch 2.10.0+cu126) on 15 Dec 2026, with the written inferences added.
 
 ```
 pip uninstall -y torchvision torchaudio
